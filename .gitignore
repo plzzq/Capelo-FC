@@ -41,3 +41,5 @@ drizzle/meta/
 
 # agents
 .agents/
+.vercel
+.env*
