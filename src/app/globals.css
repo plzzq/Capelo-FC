@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-outfit), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+:root {
+  --fp-bg: #080c11;
+  --fp-bg-elevated: #0f151e;
+  --fp-surface: #131b26;
+  --fp-surface-hover: #182230;
+  --fp-border: #222e3e;
+  --fp-border-strong: #2f3f54;
+  --fp-accent: #00e676;
+  --fp-accent-dim: #00b85e;
+  --fp-accent-soft: rgba(0, 230, 118, 0.12);
+  --fp-accent-glow: rgba(0, 230, 118, 0.32);
+  --fp-text: #f8fafc;
+  --fp-text-secondary: #94a3b8;
+  --fp-text-muted: #64748b;
+}
+
+[data-accent="cyan"] {
+  --fp-accent: #22d3ee;
+  --fp-accent-dim: #0891b2;
+  --fp-accent-soft: rgba(34, 211, 238, 0.12);
+  --fp-accent-glow: rgba(34, 211, 238, 0.32);
+}
+
+[data-accent="gold"] {
+  --fp-accent: #fbbf24;
+  --fp-accent-dim: #d97706;
+  --fp-accent-soft: rgba(251, 191, 36, 0.12);
+  --fp-accent-glow: rgba(251, 191, 36, 0.32);
+}
+
+[data-accent="violet"] {
+  --fp-accent: #a855f7;
+  --fp-accent-dim: #7e22ce;
+  --fp-accent-soft: rgba(168, 85, 247, 0.12);
+  --fp-accent-glow: rgba(168, 85, 247, 0.32);
+}
+
+html,
+body {
+  background-color: var(--fp-bg);
+  color: var(--fp-text);
+  overflow-x: hidden;
+  color-scheme: dark;
+}
+
+/* Custom slim scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0f16;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #243142;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #33455c;
+}
+
+.fp-card {
+  background: linear-gradient(180deg, rgba(21, 30, 42, 0.94) 0%, rgba(14, 20, 29, 0.98) 100%);
+  border: 1px solid var(--fp-border);
+  border-radius: 1rem;
+}
+
+.fp-card-interactive {
+  background: linear-gradient(180deg, rgba(21, 30, 42, 0.94) 0%, rgba(14, 20, 29, 0.98) 100%);
+  border: 1px solid var(--fp-border);
+  border-radius: 1rem;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.fp-card-interactive:hover {
+  border-color: rgba(0, 230, 118, 0.42);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 230, 118, 0.14);
+  transform: translateY(-1px);
+}
+
+.fp-glass {
+  background: rgba(12, 18, 26, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.fp-accent-text {
+  color: var(--fp-accent);
+}
+
+.fp-accent-bg {
+  background-color: var(--fp-accent);
+  color: #06130b;
+}
+
+.fp-accent-soft {
+  background-color: var(--fp-accent-soft);
+  color: var(--fp-accent);
+}
+
+.fp-btn-primary {
+  background: linear-gradient(135deg, var(--fp-accent) 0%, var(--fp-accent-dim) 100%);
+  color: #05110a;
+  font-weight: 700;
+  transition: filter 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  box-shadow: 0 6px 20px -6px var(--fp-accent-glow);
+}
+
+.fp-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px -6px var(--fp-accent-glow);
+}
+
+.fp-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Realistic vertical football pitch background */
+.fp-pitch-surface {
+  background-color: #0d4a2b;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(0, 230, 118, 0.14) 0%, rgba(5, 25, 15, 0.55) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.045) 0px,
+      rgba(255, 255, 255, 0.045) 48px,
+      rgba(0, 0, 0, 0.07) 48px,
+      rgba(0, 0, 0, 0.07) 96px
+    ),
+    url('/images/pitch-turf.jpg');
+  background-size: cover;
+  background-position: center;
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.6),
+    0 24px 48px -20px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes pulse-live {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+.animate-live-dot {
+  animation: pulse-live 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes shimmer-foil {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.fp-card-foil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.16) 45%,
+    rgba(0, 230, 118, 0.18) 50%,
+    rgba(251, 191, 36, 0.16) 55%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  animation: shimmer-foil 4.5s linear infinite;
+  border-radius: inherit;
+}
+
+.fp-card-prismatic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    transparent 20%,
+    rgba(56, 189, 248, 0.24) 36%,
+    rgba(168, 85, 247, 0.24) 48%,
+    rgba(0, 230, 118, 0.26) 56%,
+    rgba(251, 191, 36, 0.26) 66%,
+    transparent 80%
+  );
+  background-size: 260% 100%;
+  animation: shimmer-foil 3s linear infinite;
+  border-radius: inherit;
+}
