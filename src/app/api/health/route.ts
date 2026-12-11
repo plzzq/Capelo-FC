@@ -17,3 +17,4 @@ export async function GET() {
     return Response.json({ ok: false, error: message, code, hasDbUrl, dbUrlPrefix }, { status: 500 });
   }
 }
+
