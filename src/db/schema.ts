@@ -146,6 +146,7 @@ export const clubs = pgTable("clubs", {
   goalsAgainst: integer("goals_against").notNull().default(0),
   externalId: text("external_id"),
   isDemo: boolean("is_demo").notNull().default(true),
+  logoUrl: text("logo_url"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -272,6 +273,8 @@ export const playerRoundStats = pgTable(
     adminAdjustment: doublePrecision("admin_adjustment").notNull().default(0),
     adminNote: text("admin_note"),
     calculatedPoints: doublePrecision("calculated_points").notNull().default(0),
+    isProvisional: boolean("is_provisional").notNull().default(false),
+    scoredAt: timestamp("scored_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [uniqueIndex("player_round_stats_idx").on(table.playerId, table.roundId)]
@@ -687,5 +690,28 @@ export const securityAlerts = pgTable("security_alerts", {
   ruleCode: text("rule_code").notNull(),
   description: text("description").notNull(),
   status: text("status").notNull().default("open"), // open | reviewed | dismissed
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// 23. SCORING RULES (editable by admin)
+export const scoringRules = pgTable("scoring_rules", {
+  id: serial("id").primaryKey(),
+  code: varchar("code", { length: 32 }).notNull().unique(),
+  label: text("label").notNull(),
+  points: doublePrecision("points").notNull(),
+  appliesTo: text("applies_to").notNull().default("all"), // all | GOL | DEF | GOL_DEF
+  note: text("note"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+});
+
+// 24. API SYNC LOG
+export const apiSyncLog = pgTable("api_sync_log", {
+  id: serial("id").primaryKey(),
+  endpoint: text("endpoint").notNull(),
+  status: text("status").notNull().default("pending"), // pending | success | error
+  itemsProcessed: integer("items_processed").notNull().default(0),
+  errorMessage: text("error_message"),
+  durationMs: integer("duration_ms"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
