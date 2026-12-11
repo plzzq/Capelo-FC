@@ -114,6 +114,7 @@ export async function GET(req: Request) {
       club: clubMap.get(r.player.clubId),
       stats: r.stat,
       points: round2(r.stat.calculatedPoints),
+      isProvisional: r.stat.isProvisional,
     }));
 
     const liveRanking = roundLineups.map((l, idx) => ({
@@ -321,11 +322,12 @@ export async function POST(req: Request) {
             matchId: chosenMatch.id,
             ...next,
             calculatedPoints,
+            isProvisional: true,
             updatedAt: new Date(),
           })
           .onConflictDoUpdate({
             target: [playerRoundStats.playerId, playerRoundStats.roundId],
-            set: { ...next, calculatedPoints, updatedAt: new Date() },
+            set: { ...next, calculatedPoints, isProvisional: true, updatedAt: new Date() },
           });
       };
 
@@ -487,6 +489,7 @@ export async function POST(req: Request) {
 
     if (body.action === "finalize") {
       const summary = await finalizeRound(active.id);
+      await db.update(playerRoundStats).set({ isProvisional: false }).where(eq(playerRoundStats.roundId, active.id));
       await recordAuditLog({
         actorId: user.id,
         actorEmail: user.email,
