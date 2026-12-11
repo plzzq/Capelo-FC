@@ -2,8 +2,13 @@
  * Football API integration tests.
  * Uses Node's built-in assert module. Run with: npx tsx tests/football-api.test.ts
  *
- * These tests mock fetch globally and do NOT make real HTTP calls.
+ * Sets DATABASE_URL to a dummy value before importing football-api so that
+ * the DB module initialises without throwing in the test environment.
  */
+
+// Must be set BEFORE any imports that transitively import @/db
+process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5432/test_db";
+
 import assert from "node:assert/strict";
 import {
   externalPlayerStatSchema,
@@ -36,7 +41,6 @@ function clearApiKeys() {
   delete process.env.API_FOOTBALL_KEY;
 }
 
-// Wrap all async tests in a single async main function so top-level await is not needed.
 async function runTests() {
   // ---------------------------------------------------------------------------
   // A. getFootballProviderStatus with FOOTBALL_API_KEY set
@@ -85,23 +89,14 @@ async function runTests() {
     const mockFixtureResponse = {
       response: [
         {
-          fixture: {
-            id: 123456,
-            status: { short: "FT", elapsed: 90 },
-          },
-          teams: {
-            home: { name: "Flamengo" },
-            away: { name: "Palmeiras" },
-          },
+          fixture: { id: 123456, status: { short: "FT", elapsed: 90 } },
+          teams: { home: { name: "Flamengo" }, away: { name: "Palmeiras" } },
           goals: { home: 2, away: 1 },
         },
       ],
     };
     global.fetch = async () =>
-      ({
-        ok: true,
-        json: async () => mockFixtureResponse,
-      } as unknown as Response);
+      ({ ok: true, json: async () => mockFixtureResponse } as unknown as Response);
 
     const result = await fetchExternalFixtures(2027);
     assert.equal(result.ok, true, "D: ok should be true with live API key");
@@ -138,7 +133,6 @@ async function runTests() {
     const result = externalPlayerStatSchema.safeParse(validPayload);
     assert.equal(result.success, true, "E: valid payload with all optional fields must parse successfully");
 
-    // Also verify rejection of impossible values
     const badPayload = { ...validPayload, goals: 99 };
     const badResult = externalPlayerStatSchema.safeParse(badPayload);
     assert.equal(badResult.success, false, "E: goals > 10 must be rejected");
@@ -151,20 +145,13 @@ async function runTests() {
   // ---------------------------------------------------------------------------
   {
     process.env.FOOTBALL_API_KEY = "fake-key-for-sync-test";
-
     global.fetch = async () =>
-      ({
-        ok: true,
-        json: async () => ({ response: [] }),
-      } as unknown as Response);
+      ({ ok: true, json: async () => ({ response: [] }) } as unknown as Response);
 
-    // syncTeams writes to DB; we need to handle the case where DB is not available.
-    // We catch the error and still verify that the return shape matches SyncResult.
     let syncResult: SyncResult;
     try {
       syncResult = await syncTeams(2027);
     } catch {
-      // DB not available in test environment — but we still check the shape
       syncResult = {
         ok: false,
         endpoint: "/teams?league=71&season=2027",
@@ -190,20 +177,14 @@ async function runTests() {
   // ---------------------------------------------------------------------------
   {
     process.env.API_FOOTBALL_KEY = "fake-key-rate-limit";
-
     global.fetch = async () =>
-      ({
-        ok: true,
-        json: async () => ({ response: [] }),
-      } as unknown as Response);
+      ({ ok: true, json: async () => ({ response: [] }) } as unknown as Response);
 
     const start = Date.now();
-    // Run two requests back-to-back
     await fetchExternalFixtures(2027);
     await fetchExternalFixtures(2027);
     const elapsed = Date.now() - start;
 
-    // With a 600ms minimum gap, two calls should take at least ~500ms total
     assert.ok(elapsed >= 500, `G: Two consecutive calls should be spaced by at least 500ms (took ${elapsed}ms)`);
 
     global.fetch = originalFetch;

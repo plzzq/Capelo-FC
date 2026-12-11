@@ -1,3 +1,7 @@
+// Set a dummy DATABASE_URL so the db module initialises without throwing
+// when this test is run without a real database connection.
+process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5432/test_db";
+
 import assert from "node:assert/strict";
 import {
   calculateCoachTacticalBonus,

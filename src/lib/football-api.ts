@@ -1,8 +1,25 @@
+/**
+ * Football API integration module.
+ *
+ * The DB is imported lazily (via dynamic import) so that this module can be
+ * loaded in test environments where DATABASE_URL is not set.  All sync
+ * functions catch DB errors and return a SyncResult with ok:false rather than
+ * throwing, so they degrade gracefully.
+ */
 import { z } from "zod";
-import { db } from "@/db";
-import { apiSyncLog, clubs, matches, players, playerRoundStats, rounds } from "@/db/schema";
-import { calculatePlayerPoints } from "@/lib/scoring";
-import { desc, eq } from "drizzle-orm";
+
+// ---------------------------------------------------------------------------
+// Lazy DB helpers — avoids import-time DATABASE_URL requirement in tests
+// ---------------------------------------------------------------------------
+
+async function getDb() {
+  const { db } = await import("@/db");
+  return db;
+}
+
+async function getSchema() {
+  return import("@/db/schema");
+}
 
 // ---------------------------------------------------------------------------
 // API key resolution — supports both env var names
@@ -50,6 +67,8 @@ async function writeSyncLog(
   durationMs?: number
 ): Promise<void> {
   try {
+    const db = await getDb();
+    const { apiSyncLog } = await getSchema();
     await db.insert(apiSyncLog).values({
       endpoint,
       status,
@@ -68,7 +87,7 @@ async function writeSyncLog(
 
 /**
  * Schema validation for external football provider payloads
- * to guard against malformed data or score manipulation (Segurança e Justiça).
+ * to guard against malformed data or score manipulation.
  */
 export const externalPlayerStatSchema = z.object({
   externalPlayerId: z.string().min(1).max(64),
@@ -113,15 +132,7 @@ export type SyncResult = {
 };
 
 export type FixtureStatus =
-  | "NS"
-  | "1H"
-  | "HT"
-  | "2H"
-  | "FT"
-  | "AET"
-  | "PEN"
-  | "PST"
-  | "CANC";
+  | "NS" | "1H" | "HT" | "2H" | "FT" | "AET" | "PEN" | "PST" | "CANC";
 
 export type FixtureEvent = {
   type: string;
@@ -178,7 +189,7 @@ export function getFootballProviderStatus(): FootballProviderStatus {
     checkedAt: new Date().toISOString(),
     notice: connected
       ? "Sincronização externa pronta e protegida por validação Zod."
-      : "Os clubes, atletas, rodadas, placares e pontuações exibidos atualmente são DADOS DEMONSTRATIVOS claramente identificados e não representam resultados oficiais em tempo real. Configure FOOTBALL_API_KEY ou API_FOOTBALL_KEY para conectar um feed oficial.",
+      : "Os dados exibidos são DEMONSTRATIVOS. Configure FOOTBALL_API_KEY ou API_FOOTBALL_KEY para conectar um feed oficial.",
   };
 }
 
@@ -197,8 +208,7 @@ export async function fetchExternalFixtures(season = 2025): Promise<{
     return {
       ok: true,
       mode: "demo",
-      message:
-        "API externa não configurada (FOOTBALL_API_KEY / API_FOOTBALL_KEY ausente). Mantendo dados demonstrativos.",
+      message: "API externa não configurada (FOOTBALL_API_KEY / API_FOOTBALL_KEY ausente). Mantendo dados demonstrativos.",
       fixtures: [],
     };
   }
@@ -209,12 +219,7 @@ export async function fetchExternalFixtures(season = 2025): Promise<{
     );
 
     if (!res.ok) {
-      return {
-        ok: false,
-        mode: "live_api",
-        message: `Erro HTTP ${res.status} ao consultar API-Football.`,
-        fixtures: [],
-      };
+      return { ok: false, mode: "live_api", message: `Erro HTTP ${res.status}.`, fixtures: [] };
     }
 
     const json = (await res.json()) as {
@@ -243,24 +248,17 @@ export async function fetchExternalFixtures(season = 2025): Promise<{
         status: mappedStatus,
         minute: item.fixture.status.elapsed ?? 0,
       });
-      if (parsed.success) {
-        validated.push(parsed.data);
-      }
+      if (parsed.success) validated.push(parsed.data);
     }
 
     return {
       ok: true,
       mode: "live_api",
-      message: `${validated.length} partidas validadas com sucesso via API-Football.`,
+      message: `${validated.length} partidas validadas via API-Football.`,
       fixtures: validated,
     };
   } catch {
-    return {
-      ok: false,
-      mode: "live_api",
-      message: "Falha de rede ao consultar provedor externo de futebol.",
-      fixtures: [],
-    };
+    return { ok: false, mode: "live_api", message: "Falha de rede.", fixtures: [] };
   }
 }
 
@@ -288,22 +286,15 @@ export async function syncTeams(season: number = DEFAULT_SEASON): Promise<SyncRe
   const apiKey = getApiKey();
 
   if (!apiKey) {
-    const result: SyncResult = {
-      ok: false,
-      endpoint,
-      itemsProcessed: 0,
-      errorMessage: "API key não configurada",
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "error", 0, result.errorMessage, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: false, endpoint, itemsProcessed: 0, errorMessage: "API key não configurada", durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "error", 0, r.errorMessage, r.durationMs);
+    return r;
   }
 
   try {
     let res = await apiRequest(`${API_BASE}${endpoint}`);
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
     type ApiTeamResponse = {
       response?: Array<{
         team: { id: number; name: string; code: string | null; logo: string | null };
@@ -312,19 +303,14 @@ export async function syncTeams(season: number = DEFAULT_SEASON): Promise<SyncRe
     };
     let json = (await res.json()) as ApiTeamResponse;
 
-    // Fallback to 2024 if no results
     if ((json.response?.length ?? 0) === 0 && season === DEFAULT_SEASON) {
-      const fallbackEndpoint = `/teams?league=${LEAGUE_ID}&season=${FALLBACK_SEASON}`;
-      await writeSyncLog(
-        endpoint,
-        "error",
-        0,
-        `Season ${season} returned 0 results; retrying with ${FALLBACK_SEASON}`,
-        Date.now() - start
-      );
-      res = await apiRequest(`${API_BASE}${fallbackEndpoint}`);
+      await writeSyncLog(endpoint, "error", 0, `Season ${season} returned 0 results; retrying with ${FALLBACK_SEASON}`, Date.now() - start);
+      res = await apiRequest(`${API_BASE}/teams?league=${LEAGUE_ID}&season=${FALLBACK_SEASON}`);
       json = (await res.json()) as ApiTeamResponse;
     }
+
+    const db = await getDb();
+    const { clubs } = await getSchema();
 
     let count = 0;
     for (const item of json.response ?? []) {
@@ -342,40 +328,20 @@ export async function syncTeams(season: number = DEFAULT_SEASON): Promise<SyncRe
         })
         .onConflictDoUpdate({
           target: clubs.externalId,
-          set: {
-            name: item.team.name,
-            shortName,
-            city: item.venue.city ?? "Brasil",
-            stadium: item.venue.name ?? "Arena Nacional",
-            isDemo: false,
-            logoUrl: item.team.logo ?? null,
-          },
+          set: { name: item.team.name, shortName, city: item.venue.city ?? "Brasil", stadium: item.venue.name ?? "Arena Nacional", isDemo: false, logoUrl: item.team.logo ?? null },
         })
-        .catch(() => {
-          // Conflict on name/shortName — skip gracefully
-        });
+        .catch(() => {});
       count++;
     }
 
-    const result: SyncResult = {
-      ok: true,
-      endpoint,
-      itemsProcessed: count,
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "success", count, undefined, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: true, endpoint, itemsProcessed: count, durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "success", count, undefined, r.durationMs);
+    return r;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    const result: SyncResult = {
-      ok: false,
-      endpoint,
-      itemsProcessed: 0,
-      errorMessage: msg,
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "error", 0, msg, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: false, endpoint, itemsProcessed: 0, errorMessage: msg, durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "error", 0, msg, r.durationMs);
+    return r;
   }
 }
 
@@ -389,39 +355,26 @@ export async function syncSquads(_season: number = DEFAULT_SEASON): Promise<Sync
   const apiKey = getApiKey();
 
   if (!apiKey) {
-    const result: SyncResult = {
-      ok: false,
-      endpoint,
-      itemsProcessed: 0,
-      errorMessage: "API key não configurada",
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "error", 0, result.errorMessage, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: false, endpoint, itemsProcessed: 0, errorMessage: "API key não configurada", durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "error", 0, r.errorMessage, r.durationMs);
+    return r;
   }
 
   try {
-    const allClubs = await db
-      .select({ id: clubs.id, externalId: clubs.externalId })
-      .from(clubs)
-      .where(eq(clubs.isDemo, false));
+    const db = await getDb();
+    const { clubs, players } = await getSchema();
+    const { eq } = await import("drizzle-orm");
+
+    const allClubs = await db.select({ id: clubs.id, externalId: clubs.externalId }).from(clubs).where(eq(clubs.isDemo, false));
 
     let totalCount = 0;
     for (const club of allClubs) {
       if (!club.externalId) continue;
-      const url = `${API_BASE}/players/squads?team=${club.externalId}`;
-      const res = await apiRequest(url);
+      const res = await apiRequest(`${API_BASE}/players/squads?team=${club.externalId}`);
       if (!res.ok) continue;
       type ApiSquadResponse = {
         response?: Array<{
-          players: Array<{
-            id: number;
-            name: string;
-            firstname: string;
-            lastname: string;
-            photo: string | null;
-            position: string | null;
-          }>;
+          players: Array<{ id: number; name: string; firstname: string; lastname: string; photo: string | null; position: string | null }>;
         }>;
       };
       const json = (await res.json()) as ApiSquadResponse;
@@ -429,53 +382,22 @@ export async function syncSquads(_season: number = DEFAULT_SEASON): Promise<Sync
         for (const p of squad.players) {
           const name = p.name ?? `${p.firstname} ${p.lastname}`.trim();
           const position = mapPosition(p.position ?? undefined);
-          await db
-            .insert(players)
-            .values({
-              clubId: club.id,
-              name,
-              nickname: name.split(" ").pop() ?? name,
-              position,
-              photoUrl: p.photo ?? null,
-              externalId: String(p.id),
-              isDemo: false,
-            })
-            .onConflictDoUpdate({
-              target: players.externalId,
-              set: {
-                name,
-                nickname: name.split(" ").pop() ?? name,
-                position,
-                photoUrl: p.photo ?? null,
-                clubId: club.id,
-                isDemo: false,
-              },
-            })
+          await db.insert(players).values({ clubId: club.id, name, nickname: name.split(" ").pop() ?? name, position, photoUrl: p.photo ?? null, externalId: String(p.id), isDemo: false })
+            .onConflictDoUpdate({ target: players.externalId, set: { name, nickname: name.split(" ").pop() ?? name, position, photoUrl: p.photo ?? null, clubId: club.id, isDemo: false } })
             .catch(() => {});
           totalCount++;
         }
       }
     }
 
-    const result: SyncResult = {
-      ok: true,
-      endpoint,
-      itemsProcessed: totalCount,
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "success", totalCount, undefined, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: true, endpoint, itemsProcessed: totalCount, durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "success", totalCount, undefined, r.durationMs);
+    return r;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    const result: SyncResult = {
-      ok: false,
-      endpoint,
-      itemsProcessed: 0,
-      errorMessage: msg,
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "error", 0, msg, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: false, endpoint, itemsProcessed: 0, errorMessage: msg, durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "error", 0, msg, r.durationMs);
+    return r;
   }
 }
 
@@ -483,24 +405,15 @@ export async function syncSquads(_season: number = DEFAULT_SEASON): Promise<Sync
 // syncFixtures
 // ---------------------------------------------------------------------------
 
-export async function syncFixtures(
-  season: number = DEFAULT_SEASON,
-  leagueId: number = LEAGUE_ID
-): Promise<SyncResult> {
+export async function syncFixtures(season: number = DEFAULT_SEASON, leagueId: number = LEAGUE_ID): Promise<SyncResult> {
   const start = Date.now();
   const endpoint = `/fixtures?league=${leagueId}&season=${season}`;
   const apiKey = getApiKey();
 
   if (!apiKey) {
-    const result: SyncResult = {
-      ok: false,
-      endpoint,
-      itemsProcessed: 0,
-      errorMessage: "API key não configurada",
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "error", 0, result.errorMessage, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: false, endpoint, itemsProcessed: 0, errorMessage: "API key não configurada", durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "error", 0, r.errorMessage, r.durationMs);
+    return r;
   }
 
   try {
@@ -509,43 +422,26 @@ export async function syncFixtures(
 
     type ApiFixtureResponse = {
       response?: Array<{
-        fixture: {
-          id: number;
-          date: string | null;
-          venue: { name: string | null };
-          status: { short: string; elapsed: number | null };
-        };
+        fixture: { id: number; date: string | null; venue: { name: string | null }; status: { short: string; elapsed: number | null } };
         league: { round: string };
-        teams: {
-          home: { id: number; name: string };
-          away: { id: number; name: string };
-        };
+        teams: { home: { id: number }; away: { id: number } };
         goals: { home: number | null; away: number | null };
       }>;
     };
     let json = (await res.json()) as ApiFixtureResponse;
 
-    // Fallback if no results
     if ((json.response?.length ?? 0) === 0 && season === DEFAULT_SEASON) {
-      const fallbackEndpoint = `/fixtures?league=${leagueId}&season=${FALLBACK_SEASON}`;
-      await writeSyncLog(
-        endpoint,
-        "error",
-        0,
-        `Season ${season} returned 0 results; retrying with ${FALLBACK_SEASON}`,
-        Date.now() - start
-      );
-      res = await apiRequest(`${API_BASE}${fallbackEndpoint}`);
+      await writeSyncLog(endpoint, "error", 0, `Season ${season} returned 0; retrying with ${FALLBACK_SEASON}`, Date.now() - start);
+      res = await apiRequest(`${API_BASE}/fixtures?league=${leagueId}&season=${FALLBACK_SEASON}`);
       json = (await res.json()) as ApiFixtureResponse;
     }
 
-    // Load club map by externalId
-    const allClubs = await db
-      .select({ id: clubs.id, externalId: clubs.externalId })
-      .from(clubs);
-    const clubByExtId = new Map(allClubs.map((c) => [c.externalId, c.id]));
+    const db = await getDb();
+    const { clubs, rounds, matches } = await getSchema();
+    const { eq } = await import("drizzle-orm");
 
-    // Load rounds map by number
+    const allClubs = await db.select({ id: clubs.id, externalId: clubs.externalId }).from(clubs);
+    const clubByExtId = new Map(allClubs.map((c) => [c.externalId, c.id]));
     const allRounds = await db.select({ id: rounds.id, number: rounds.number }).from(rounds);
     const roundByNumber = new Map(allRounds.map((r) => [r.number, r.id]));
 
@@ -557,81 +453,29 @@ export async function syncFixtures(
       let roundId = roundByNumber.get(roundNumber);
       if (!roundId) {
         const closeDate = item.fixture.date ? new Date(item.fixture.date) : new Date();
-        const [created] = await db
-          .insert(rounds)
-          .values({
-            number: roundNumber,
-            name: `Rodada ${roundNumber}`,
-            monthLabel: closeDate.toLocaleString("pt-BR", { month: "long" }),
-            status: "open",
-            marketClosesAt: closeDate,
-            autoCloseEnabled: true,
-            isDemo: false,
-          })
-          .returning({ id: rounds.id });
+        const [created] = await db.insert(rounds).values({ number: roundNumber, name: `Rodada ${roundNumber}`, monthLabel: closeDate.toLocaleString("pt-BR", { month: "long" }), status: "open", marketClosesAt: closeDate, autoCloseEnabled: true, isDemo: false }).returning({ id: rounds.id });
         roundId = created.id;
         roundByNumber.set(roundNumber, roundId);
       }
-
       const homeClubId = clubByExtId.get(String(item.teams.home.id));
       const awayClubId = clubByExtId.get(String(item.teams.away.id));
       if (!homeClubId || !awayClubId) continue;
-
       const short = item.fixture.status.short;
-      const mappedStatus =
-        short === "FT" || short === "AET" || short === "PEN"
-          ? "finished"
-          : short === "1H" || short === "2H" || short === "HT"
-          ? "live"
-          : "scheduled";
-
-      await db
-        .insert(matches)
-        .values({
-          roundId,
-          homeClubId,
-          awayClubId,
-          homeScore: item.goals.home ?? 0,
-          awayScore: item.goals.away ?? 0,
-          kickoffAt: item.fixture.date ? new Date(item.fixture.date) : new Date(),
-          stadium: item.fixture.venue.name ?? "Arena Nacional",
-          status: mappedStatus,
-          minute: item.fixture.status.elapsed ?? 0,
-          externalId: String(item.fixture.id),
-          isDemo: false,
-        })
-        .onConflictDoUpdate({
-          target: matches.externalId,
-          set: {
-            homeScore: item.goals.home ?? 0,
-            awayScore: item.goals.away ?? 0,
-            status: mappedStatus,
-            minute: item.fixture.status.elapsed ?? 0,
-          },
-        })
+      const mappedStatus = short === "FT" || short === "AET" || short === "PEN" ? "finished" : short === "1H" || short === "2H" || short === "HT" ? "live" : "scheduled";
+      await db.insert(matches).values({ roundId, homeClubId, awayClubId, homeScore: item.goals.home ?? 0, awayScore: item.goals.away ?? 0, kickoffAt: item.fixture.date ? new Date(item.fixture.date) : new Date(), stadium: item.fixture.venue.name ?? "Arena Nacional", status: mappedStatus, minute: item.fixture.status.elapsed ?? 0, externalId: String(item.fixture.id), isDemo: false })
+        .onConflictDoUpdate({ target: matches.externalId, set: { homeScore: item.goals.home ?? 0, awayScore: item.goals.away ?? 0, status: mappedStatus, minute: item.fixture.status.elapsed ?? 0 } })
         .catch(() => {});
       count++;
     }
 
-    const result: SyncResult = {
-      ok: true,
-      endpoint,
-      itemsProcessed: count,
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "success", count, undefined, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: true, endpoint, itemsProcessed: count, durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "success", count, undefined, r.durationMs);
+    return r;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    const result: SyncResult = {
-      ok: false,
-      endpoint,
-      itemsProcessed: 0,
-      errorMessage: msg,
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "error", 0, msg, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: false, endpoint, itemsProcessed: 0, errorMessage: msg, durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "error", 0, msg, r.durationMs);
+    return r;
   }
 }
 
@@ -645,39 +489,26 @@ export async function syncFixtureStats(fixtureId: string | number): Promise<Sync
   const apiKey = getApiKey();
 
   if (!apiKey) {
-    const result: SyncResult = {
-      ok: false,
-      endpoint,
-      itemsProcessed: 0,
-      errorMessage: "API key não configurada",
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "error", 0, result.errorMessage, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: false, endpoint, itemsProcessed: 0, errorMessage: "API key não configurada", durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "error", 0, r.errorMessage, r.durationMs);
+    return r;
   }
 
   try {
-    const matchRows = await db
-      .select({ id: matches.id, roundId: matches.roundId, status: matches.status })
-      .from(matches)
-      .where(eq(matches.externalId, String(fixtureId)))
-      .limit(1);
+    const db = await getDb();
+    const { matches, players, playerRoundStats } = await getSchema();
+    const { eq } = await import("drizzle-orm");
+    const { calculatePlayerPoints } = await import("@/lib/scoring");
 
+    const matchRows = await db.select({ id: matches.id, roundId: matches.roundId, status: matches.status }).from(matches).where(eq(matches.externalId, String(fixtureId))).limit(1);
     const match = matchRows[0];
     if (!match) {
-      const result: SyncResult = {
-        ok: false,
-        endpoint,
-        itemsProcessed: 0,
-        errorMessage: `Match with externalId ${fixtureId} not found in DB`,
-        durationMs: Date.now() - start,
-      };
-      await writeSyncLog(endpoint, "error", 0, result.errorMessage, result.durationMs);
-      return result;
+      const r: SyncResult = { ok: false, endpoint, itemsProcessed: 0, errorMessage: `Match ${fixtureId} not found`, durationMs: Date.now() - start };
+      await writeSyncLog(endpoint, "error", 0, r.errorMessage, r.durationMs);
+      return r;
     }
 
     const isLive = match.status === "live";
-
     const res = await apiRequest(`${API_BASE}${endpoint}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
@@ -686,14 +517,13 @@ export async function syncFixtureStats(fixtureId: string | number): Promise<Sync
         players: Array<{
           player: { id: number };
           statistics: Array<{
-            games: { position: string | null; minutes: number | null };
             goals: { total: number | null; conceded: number | null; owngoals: number | null };
             passes: { key: number | null };
             shots: { total: number | null; on: number | null };
             tackles: { total: number | null };
             fouls: { committed: number | null };
             cards: { yellow: number | null; red: number | null };
-            penalty: { missed: number | null; saved: number | null; scored: number | null };
+            penalty: { missed: number | null; saved: number | null };
             saves: null | { saves: number | null };
           }>;
         }>;
@@ -701,9 +531,7 @@ export async function syncFixtureStats(fixtureId: string | number): Promise<Sync
     };
     const json = (await res.json()) as ApiPlayerStatsResponse;
 
-    const allPlayers = await db
-      .select({ id: players.id, externalId: players.externalId, position: players.position })
-      .from(players);
+    const allPlayers = await db.select({ id: players.id, externalId: players.externalId, position: players.position }).from(players);
     const playerByExtId = new Map(allPlayers.map((p) => [p.externalId, p]));
 
     let count = 0;
@@ -712,7 +540,6 @@ export async function syncFixtureStats(fixtureId: string | number): Promise<Sync
         const extId = String(pData.player.id);
         const dbPlayer = playerByExtId.get(extId);
         if (!dbPlayer) continue;
-
         const stat = pData.statistics[0];
         if (!stat) continue;
 
@@ -737,56 +564,22 @@ export async function syncFixtureStats(fixtureId: string | number): Promise<Sync
         if (!validated.success) continue;
 
         const { externalPlayerId: _, ...statFields } = validated.data;
-        const calculatedPoints = calculatePlayerPoints(dbPlayer.position, {
-          ...statFields,
-          adminAdjustment: 0,
-        });
+        const calculatedPoints = calculatePlayerPoints(dbPlayer.position, { ...statFields, adminAdjustment: 0 });
 
-        await db
-          .insert(playerRoundStats)
-          .values({
-            playerId: dbPlayer.id,
-            roundId: match.roundId,
-            matchId: match.id,
-            ...statFields,
-            calculatedPoints,
-            isProvisional: isLive,
-            scoredAt: new Date(),
-            updatedAt: new Date(),
-          })
-          .onConflictDoUpdate({
-            target: [playerRoundStats.playerId, playerRoundStats.roundId],
-            set: {
-              ...statFields,
-              calculatedPoints,
-              isProvisional: isLive,
-              scoredAt: new Date(),
-              updatedAt: new Date(),
-            },
-          });
+        await db.insert(playerRoundStats).values({ playerId: dbPlayer.id, roundId: match.roundId, matchId: match.id, ...statFields, calculatedPoints, isProvisional: isLive, scoredAt: new Date(), updatedAt: new Date() })
+          .onConflictDoUpdate({ target: [playerRoundStats.playerId, playerRoundStats.roundId], set: { ...statFields, calculatedPoints, isProvisional: isLive, scoredAt: new Date(), updatedAt: new Date() } });
         count++;
       }
     }
 
-    const result: SyncResult = {
-      ok: true,
-      endpoint,
-      itemsProcessed: count,
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "success", count, undefined, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: true, endpoint, itemsProcessed: count, durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "success", count, undefined, r.durationMs);
+    return r;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    const result: SyncResult = {
-      ok: false,
-      endpoint,
-      itemsProcessed: 0,
-      errorMessage: msg,
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "error", 0, msg, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: false, endpoint, itemsProcessed: 0, errorMessage: msg, durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "error", 0, msg, r.durationMs);
+    return r;
   }
 }
 
@@ -794,24 +587,15 @@ export async function syncFixtureStats(fixtureId: string | number): Promise<Sync
 // syncStandings
 // ---------------------------------------------------------------------------
 
-export async function syncStandings(
-  season: number = DEFAULT_SEASON,
-  leagueId: number = LEAGUE_ID
-): Promise<SyncResult> {
+export async function syncStandings(season: number = DEFAULT_SEASON, leagueId: number = LEAGUE_ID): Promise<SyncResult> {
   const start = Date.now();
   const endpoint = `/standings?league=${leagueId}&season=${season}`;
   const apiKey = getApiKey();
 
   if (!apiKey) {
-    const result: SyncResult = {
-      ok: false,
-      endpoint,
-      itemsProcessed: 0,
-      errorMessage: "API key não configurada",
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "error", 0, result.errorMessage, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: false, endpoint, itemsProcessed: 0, errorMessage: "API key não configurada", durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "error", 0, r.errorMessage, r.durationMs);
+    return r;
   }
 
   try {
@@ -819,62 +603,32 @@ export async function syncStandings(
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
     type ApiStandingsResponse = {
-      response?: Array<{
-        league: {
-          standings: Array<
-            Array<{
-              team: { id: number };
-              all: {
-                win: number;
-                draw: number;
-                lose: number;
-                goals: { for: number; against: number };
-              };
-            }>
-          >;
-        };
-      }>;
+      response?: Array<{ league: { standings: Array<Array<{ team: { id: number }; all: { win: number; draw: number; lose: number; goals: { for: number; against: number } } }>> } }>;
     };
     const json = (await res.json()) as ApiStandingsResponse;
+
+    const db = await getDb();
+    const { clubs } = await getSchema();
+    const { eq } = await import("drizzle-orm");
 
     let count = 0;
     for (const leagueEntry of json.response ?? []) {
       for (const group of leagueEntry.league.standings) {
         for (const entry of group) {
-          await db
-            .update(clubs)
-            .set({
-              wins: entry.all.win,
-              draws: entry.all.draw,
-              losses: entry.all.lose,
-              goalsFor: entry.all.goals.for,
-              goalsAgainst: entry.all.goals.against,
-            })
-            .where(eq(clubs.externalId, String(entry.team.id)));
+          await db.update(clubs).set({ wins: entry.all.win, draws: entry.all.draw, losses: entry.all.lose, goalsFor: entry.all.goals.for, goalsAgainst: entry.all.goals.against }).where(eq(clubs.externalId, String(entry.team.id)));
           count++;
         }
       }
     }
 
-    const result: SyncResult = {
-      ok: true,
-      endpoint,
-      itemsProcessed: count,
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "success", count, undefined, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: true, endpoint, itemsProcessed: count, durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "success", count, undefined, r.durationMs);
+    return r;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    const result: SyncResult = {
-      ok: false,
-      endpoint,
-      itemsProcessed: 0,
-      errorMessage: msg,
-      durationMs: Date.now() - start,
-    };
-    await writeSyncLog(endpoint, "error", 0, msg, result.durationMs);
-    return result;
+    const r: SyncResult = { ok: false, endpoint, itemsProcessed: 0, errorMessage: msg, durationMs: Date.now() - start };
+    await writeSyncLog(endpoint, "error", 0, msg, r.durationMs);
+    return r;
   }
 }
 
@@ -885,29 +639,14 @@ export async function syncStandings(
 export async function getFixtureEvents(fixtureId: string | number): Promise<FixtureEvent[]> {
   const apiKey = getApiKey();
   if (!apiKey) return [];
-
   try {
     const res = await apiRequest(`${API_BASE}/fixtures/events?fixture=${fixtureId}`);
     if (!res.ok) return [];
-
     type ApiEventsResponse = {
-      response?: Array<{
-        type: string;
-        detail: string;
-        time: { elapsed: number };
-        player: { id: number | null; name: string | null };
-        team: { id: number };
-      }>;
+      response?: Array<{ type: string; detail: string; time: { elapsed: number }; player: { id: number | null; name: string | null }; team: { id: number } }>;
     };
     const json = (await res.json()) as ApiEventsResponse;
-    return (json.response ?? []).map((e) => ({
-      type: e.type,
-      detail: e.detail,
-      minute: e.time.elapsed,
-      playerId: e.player.id,
-      playerName: e.player.name,
-      teamId: e.team.id,
-    }));
+    return (json.response ?? []).map((e) => ({ type: e.type, detail: e.detail, minute: e.time.elapsed, playerId: e.player.id, playerName: e.player.name, teamId: e.team.id }));
   } catch {
     return [];
   }
@@ -920,17 +659,11 @@ export async function getFixtureEvents(fixtureId: string | number): Promise<Fixt
 export async function getLiveFixtures(leagueId: number = LEAGUE_ID): Promise<LiveFixture[]> {
   const apiKey = getApiKey();
   if (!apiKey) return [];
-
   try {
     const res = await apiRequest(`${API_BASE}/fixtures?league=${leagueId}&live=all`);
     if (!res.ok) return [];
-
     type ApiLiveResponse = {
-      response?: Array<{
-        fixture: { id: number; status: { short: string; elapsed: number | null } };
-        teams: { home: { id: number }; away: { id: number } };
-        goals: { home: number | null; away: number | null };
-      }>;
+      response?: Array<{ fixture: { id: number; status: { short: string; elapsed: number | null } }; teams: { home: { id: number }; away: { id: number } }; goals: { home: number | null; away: number | null } }>;
     };
     const json = (await res.json()) as ApiLiveResponse;
     return (json.response ?? []).map((item) => ({
@@ -948,16 +681,23 @@ export async function getLiveFixtures(leagueId: number = LEAGUE_ID): Promise<Liv
 }
 
 // ---------------------------------------------------------------------------
-// fetchSyncLogs
+// fetchSyncLogs — query the api_sync_log table
 // ---------------------------------------------------------------------------
 
-export async function fetchSyncLogs(limit = 50): Promise<typeof apiSyncLog.$inferSelect[]> {
+export async function fetchSyncLogs(limit = 50): Promise<Array<{
+  id: number;
+  endpoint: string;
+  status: string;
+  itemsProcessed: number;
+  errorMessage: string | null;
+  durationMs: number | null;
+  createdAt: Date;
+}>> {
   try {
-    return await db
-      .select()
-      .from(apiSyncLog)
-      .orderBy(desc(apiSyncLog.createdAt))
-      .limit(Math.min(limit, 200));
+    const db = await getDb();
+    const { apiSyncLog } = await getSchema();
+    const { desc } = await import("drizzle-orm");
+    return await db.select().from(apiSyncLog).orderBy(desc(apiSyncLog.createdAt)).limit(Math.min(limit, 200));
   } catch {
     return [];
   }
