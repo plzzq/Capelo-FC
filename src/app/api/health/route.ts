@@ -1,5 +1,4 @@
-import { db } from "@/db";
-import { sql } from "drizzle-orm";
+import { pool } from "@/db";
 
 export const dynamic = "force-dynamic";
 
@@ -8,10 +7,13 @@ export async function GET() {
   const dbUrlPrefix = process.env.DATABASE_URL?.slice(0, 30) ?? "not set";
 
   try {
-    await db.execute(sql`select 1`);
+    const client = await pool.connect();
+    await client.query("SELECT 1");
+    client.release();
     return Response.json({ ok: true, db: "connected", hasDbUrl });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return Response.json({ ok: false, error: message, hasDbUrl, dbUrlPrefix }, { status: 500 });
+    const code = (err as Record<string, unknown>)?.code ?? "unknown";
+    return Response.json({ ok: false, error: message, code, hasDbUrl, dbUrlPrefix }, { status: 500 });
   }
 }
