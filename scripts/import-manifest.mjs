@@ -18,4 +18,4 @@ const importResp = await fetch(`${BASE}/api/admin/import-manifest`, {
 
 const text = await importResp.text();
 console.log('Import status:', importResp.status);
-console.log('Result:', text);
+try { console.log('Result:', JSON.stringify(JSON.parse(text), null, 2)); } catch { console.log('Result:', text); }
