@@ -20,11 +20,15 @@ export async function GET(req: Request) {
     const maxPrice = Number(searchParams.get("maxPrice") || 999);
     const sortBy = searchParams.get("sortBy") || "avg_desc";
 
-    const [allClubs, allPlayers, activeRound] = await Promise.all([
+    const [allClubs, allPlayersRaw, activeRound] = await Promise.all([
       db.select().from(clubs).orderBy(asc(clubs.name)),
       db.select().from(players).orderBy(desc(players.avgPoints)),
       getActiveRound(),
     ]);
+
+    // Prefer real players over demo players
+    const realPlayers = allPlayersRaw.filter(p => !p.isDemo);
+    const allPlayers = realPlayers.length > 0 ? realPlayers : allPlayersRaw;
 
     const clubMap = new Map(allClubs.map((c) => [c.id, c]));
 
