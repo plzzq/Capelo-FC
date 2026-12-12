@@ -195,15 +195,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )}
               </Link>
             )}
-            <button
-              type="button"
-              onClick={() => setApiModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-300 whitespace-nowrap shrink-0 hover:border-emerald-500/40 hover:text-white"
-              title="Ver status da integração com API de futebol"
-            >
-              <Database className="h-3 w-3 text-amber-400" />
-              <span>{provider?.connected ? "API ATIVA" : "API FUTEBOL"}</span>
-            </button>
+
           </div>
 
           {/* Right: Balance + Account */}
