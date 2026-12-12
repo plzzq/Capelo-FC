@@ -31,7 +31,6 @@ import {
   Flame,
   Loader2,
   CheckCircle2,
-  Database,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { ClubBadge, UserCrestSvg } from "@/components/BrandMark";
@@ -263,7 +262,7 @@ export default function DashboardPage() {
               <div className="max-w-2xl space-y-3">
                 <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
                   <Flame className="h-3.5 w-3.5" />
-                  <span>TEMPORADA 2025 • DADOS DEMONSTRATIVOS</span>
+                  <span>TEMPORADA 2025</span>
                 </div>
                 <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.08]">
                   Escale craques. Domine o{" "}
@@ -289,7 +288,7 @@ export default function DashboardPage() {
                   href="/login"
                   className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-slate-950/75 px-5 py-3.5 text-sm font-semibold text-white hover:border-emerald-400/50 transition"
                 >
-                  Entrar / Conta Demo
+                  Entrar
                 </Link>
               </div>
             </>
@@ -310,7 +309,7 @@ export default function DashboardPage() {
           <p className="mt-1 text-[11px] text-slate-400 tabular-nums">
             {u
               ? `Caixa: ${formatCoins(u.patrimony.budget)} • Elenco: ${formatCoins(u.patrimony.squadValue)}`
-              : "Moedas virtuais sem valor real"}
+              : "F$ 100,00 de cartoletas virtuais"}
           </p>
         </div>
 
@@ -374,9 +373,6 @@ export default function DashboardPage() {
             <h2 className="font-display text-lg font-bold text-white">
               Jogos da {data.activeRound?.name ?? "Rodada"}
             </h2>
-            <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
-              DEMO
-            </span>
           </div>
           <Link
             href="/rodadas"
@@ -437,7 +433,7 @@ export default function DashboardPage() {
               <div className="mt-3 flex items-center justify-between border-t border-slate-800/80 pt-2.5 text-[10px] text-slate-400">
                 <span className="inline-flex items-center gap-1">
                   {m.lineupConfirmed && <CheckCircle2 className="h-3 w-3 text-emerald-400" />}
-                  {m.lineupConfirmed ? "Escalação confirmada (demo)" : "Prováveis em atualização"}
+                  {m.lineupConfirmed ? "Escalação confirmada" : "Aguardando dados"}
                 </span>
                 <Link href="/palpites" className="font-semibold text-emerald-400 hover:underline">
                   Palpitar
@@ -641,15 +637,8 @@ export default function DashboardPage() {
 
       {/* Transparent Footer */}
       <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-slate-950/60 px-5 py-3.5 text-xs text-slate-400">
-        <div className="flex items-center gap-2">
-          <Database className="h-4 w-4 text-amber-400 shrink-0" />
-          <span>
-            <strong className="text-slate-200">Aviso de Demonstração:</strong> Placares, estatísticas
-            e preços exibidos são demonstrativos até a conexão de uma API oficial de futebol.
-          </span>
-        </div>
         <span className="text-[11px] text-slate-500">
-          Capelo FC • Identidade visual original • Moedas F$ sem valor monetário
+          Capelo FC • Identidade visual original
         </span>
       </footer>
 

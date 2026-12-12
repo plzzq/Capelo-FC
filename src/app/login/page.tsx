@@ -185,7 +185,7 @@ function AuthFormInner() {
         </div>
 
         <p className="relative z-10 text-xs text-slate-400">
-          Ambiente demonstrativo seguro • Senhas protegidas com bcrypt • Moedas F$ virtuais.
+          Capelo FC • Senhas protegidas com bcrypt.
         </p>
       </div>
 
@@ -404,7 +404,7 @@ function AuthFormInner() {
                   <>
                     {demoCode && (
                       <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200">
-                        Código de demonstração gerado:{" "}
+                        Código de recuperação gerado:{" "}
                         <strong className="font-mono text-sm text-white">{demoCode}</strong>
                       </div>
                     )}
@@ -451,11 +451,11 @@ function AuthFormInner() {
               </form>
             )}
 
-            {/* Quick Demo Credentials */}
+            {/* Quick Access */}
             <div className="mt-6 border-t border-slate-800 pt-5">
               <div className="mb-2.5 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
                 <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                <span>Acesso Rápido (Contas de Demonstração)</span>
+                <span>Acesso Rápido</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -463,7 +463,7 @@ function AuthFormInner() {
                   onClick={() => fillDemo("user")}
                   className="rounded-xl border border-slate-700/80 bg-slate-900/80 px-3 py-2 text-left text-xs hover:border-emerald-500/50 transition"
                 >
-                  <p className="font-bold text-white">Técnico Demo</p>
+                  <p className="font-bold text-white">Técnico</p>
                   <p className="truncate text-[10px] text-slate-400">jogador@fantasypro.com.br</p>
                 </button>
                 <button
@@ -471,7 +471,7 @@ function AuthFormInner() {
                   onClick={() => fillDemo("admin")}
                   className="rounded-xl border border-amber-500/30 bg-amber-500/8 px-3 py-2 text-left text-xs hover:border-amber-400/60 transition"
                 >
-                  <p className="font-bold text-amber-300">Admin Demo</p>
+                  <p className="font-bold text-amber-300">Admin</p>
                   <p className="truncate text-[10px] text-slate-400">admin@fantasypro.com.br</p>
                 </button>
               </div>

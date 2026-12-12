@@ -267,7 +267,7 @@ export default function AdminPage() {
         <ShieldAlert className="mx-auto h-10 w-10 text-amber-400" />
         <h1 className="font-display text-2xl font-extrabold text-white">Acesso Restrito</h1>
         <p className="text-sm text-slate-400">
-          Esta área é exclusiva para administradores autenticados. Entre com a conta admin de demonstração na tela de login para explorar.
+          Esta área é exclusiva para administradores autenticados. Entre com sua conta admin para acessar.
         </p>
         <Link href="/login" className="fp-btn-primary inline-flex rounded-xl px-6 py-2.5 text-xs">
           Ir para Login

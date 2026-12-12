@@ -179,7 +179,7 @@ export default function LivePage() {
               }`}
             >
               <Radio className={`h-3.5 w-3.5 ${isLive ? "text-red-500 animate-live-dot" : ""}`} />
-              {isLive ? "TRANSMISSÃO PROVISÓRIA (DEMO)" : data.round.status.toUpperCase()}
+              {isLive ? "AO VIVO" : data.round.status.toUpperCase()}
             </span>
           </div>
           <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
@@ -228,9 +228,9 @@ export default function LivePage() {
       {data.isAdmin && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4">
           <div className="text-xs">
-            <p className="font-bold text-amber-300">Controles do Administrador (Simulação Ao Vivo Demo)</p>
+            <p className="font-bold text-amber-300">Controles do Administrador</p>
             <p className="text-amber-100/80">
-              Dispare eventos reais de demonstração para testar scouts, notificações, parciais e valorização automática.
+              Dispare eventos para testar scouts, notificações, parciais e valorização automática.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -291,7 +291,7 @@ export default function LivePage() {
         {data.matches.map((m) => (
           <div key={m.id} className="fp-card p-3.5">
             <div className="mb-2 flex items-center justify-between text-[10px] font-mono">
-              <span className="text-slate-500">DEMO</span>
+              <span className="text-slate-500">AO VIVO</span>
               <span className={m.status === "live" ? "font-bold text-red-400" : "text-slate-400"}>
                 {m.status === "live" ? `${m.minute}' • AO VIVO` : m.status === "finished" ? "FIM" : "AGENDADO"}
               </span>

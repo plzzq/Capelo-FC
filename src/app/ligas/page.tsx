@@ -364,7 +364,6 @@ export default function LeaguesPage() {
             <div className="mb-3 flex items-center gap-2">
               <Crown className="h-4 w-4 text-amber-400" />
               <h3 className="font-display text-base font-bold text-white">Histórico de Campeões</h3>
-              <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] text-amber-300">DEMO</span>
             </div>
             <div className="space-y-2.5">
               {champions.map((c) => (

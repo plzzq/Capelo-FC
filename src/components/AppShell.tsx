@@ -103,7 +103,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, patrimony, activeRound, provider, logout } = useApp();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [demoModalOpen, setDemoModalOpen] = useState(false);
+  const [apiModalOpen, setApiModalOpen] = useState(false);
   const countdown = useCountdown(activeRound?.marketClosesAt);
 
   const isAuthRoute = pathname === "/login";
@@ -197,12 +197,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
             <button
               type="button"
-              onClick={() => setDemoModalOpen(true)}
+              onClick={() => setApiModalOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-300 whitespace-nowrap shrink-0 hover:border-emerald-500/40 hover:text-white"
               title="Ver status da integração com API de futebol"
             >
               <Database className="h-3 w-3 text-amber-400" />
-              <span>{provider?.connected ? "API ATIVA" : "MODO DEMO"}</span>
+              <span>{provider?.connected ? "API ATIVA" : "API FUTEBOL"}</span>
             </button>
           </div>
 
@@ -383,7 +383,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <p className="leading-relaxed">
                 {provider?.connected
                   ? "Feed externo conectado com validação."
-                  : "Ambiente com dados demonstrativos. Moedas F$ são virtuais e sem valor real."}
+                  : "Integração com API de futebol disponível para configuração."}
               </p>
             </div>
           </nav>
@@ -501,24 +501,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => {
                   setDrawerOpen(false);
-                  setDemoModalOpen(true);
+                  setApiModalOpen(true);
                 }}
                 className="flex w-full items-center gap-2 rounded-xl border border-slate-800 px-3 py-2 text-xs text-slate-300"
               >
                 <Database className="h-3.5 w-3.5 text-amber-400" />
-                Status API & Modo Demo
+                Status da API de Futebol
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Demo & External Football API Transparency Modal */}
-      {demoModalOpen && (
+      {/* API Integration Status Modal */}
+      {apiModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/75 backdrop-blur-xs"
-            onClick={() => setDemoModalOpen(false)}
+            onClick={() => setApiModalOpen(false)}
           />
           <div className="relative z-10 w-full max-w-lg rounded-2xl border border-slate-700 bg-[#111824] p-6 shadow-2xl">
             <div className="mb-4 flex items-start justify-between gap-3">
@@ -539,7 +539,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
               <button
                 type="button"
-                onClick={() => setDemoModalOpen(false)}
+                onClick={() => setApiModalOpen(false)}
                 className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
               >
                 <X className="h-5 w-5" />
@@ -560,7 +560,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">API de Futebol (API_FOOTBALL_KEY)</span>
                 <span className={provider?.connected ? "font-semibold text-emerald-400" : "font-semibold text-amber-300"}>
-                  {provider?.connected ? "Conectada" : "Pronta p/ integração (Demo)"}
+                  {provider?.connected ? "Conectada" : "Pronta p/ integração"}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -569,14 +569,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">Cartas & Palpites</span>
-                <span className="font-semibold text-sky-300">100% Virtuais (Sem dinheiro real)</span>
+                <span className="font-semibold text-sky-300">100% Virtuais</span>
               </div>
             </div>
             <div className="mt-5 flex justify-end gap-2">
               {user?.role === "admin" && (
                 <Link
                   href="/admin"
-                  onClick={() => setDemoModalOpen(false)}
+                  onClick={() => setApiModalOpen(false)}
                   className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
                 >
                   Gerenciar no Admin
@@ -584,7 +584,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
               <button
                 type="button"
-                onClick={() => setDemoModalOpen(false)}
+                onClick={() => setApiModalOpen(false)}
                 className="fp-btn-primary rounded-xl px-4 py-2 text-xs"
               >
                 Entendido

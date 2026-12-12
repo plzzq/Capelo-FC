@@ -145,7 +145,7 @@ export function PlayerDetailModal({
                   </span>
                 </div>
                 <h3 className="font-display text-2xl font-extrabold text-white">{p.nickname}</h3>
-                <p className="text-xs text-slate-400">{p.name} • Dados demonstrativos</p>
+                <p className="text-xs text-slate-400">{p.name}</p>
               </div>
             </div>
 
@@ -259,7 +259,7 @@ export function PlayerDetailModal({
             {p.position !== "TEC" && (
               <div>
                 <h4 className="mb-2.5 text-xs font-bold tracking-wider text-slate-400 uppercase">
-                  Scouts Acumulados na Temporada (Demo)
+                  Scouts Acumulados na Temporada
                 </h4>
                 <div className="grid grid-cols-5 gap-2 text-center">
                   {[

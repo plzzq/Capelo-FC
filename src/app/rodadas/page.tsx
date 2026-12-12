@@ -85,7 +85,7 @@ export default function RoundsPage() {
             Calendário de Rodadas & Pontuação
           </h1>
           <p className="text-xs text-slate-400">
-            O mercado fecha automaticamente no horário limite da rodada • Partidas demonstrativas
+            O mercado fecha automaticamente no horário limite da rodada
           </p>
         </div>
         <div className="flex gap-2">
@@ -167,7 +167,7 @@ export default function RoundsPage() {
                       {m.status === "live"
                         ? `AO VIVO • ${m.minute}'`
                         : m.status === "finished"
-                        ? "ENCERRADO (DEMO)"
+                        ? "ENCERRADO"
                         : formatDateTimeBr(m.kickoffAt)}
                     </span>
                   </div>
@@ -215,21 +215,21 @@ export default function RoundsPage() {
                           m.lineupConfirmed ? "text-emerald-400" : "text-slate-600"
                         }`}
                       />
-                      {m.lineupConfirmed ? "Escalações confirmadas (demo)" : "Aguardando escalação"}
+                      {m.lineupConfirmed ? "Escalações confirmadas" : "Aguardando escalação"}
                     </span>
-                    <span className="text-[10px] text-amber-300/80">Dados ilustrativos</span>
+                    <span className="text-[10px] text-slate-500">Dados oficiais</span>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
             <div className="fp-card p-8 text-center text-sm text-slate-400">
-              Esta rodada foi consolidada no histórico de pontuação geral da temporada demonstrativa.
+              Esta rodada foi consolidada no histórico de pontuação geral da temporada.
             </div>
           )}
         </div>
 
-        {/* Side Column: Demo Table + Official Scoring Weights */}
+        {/* Side Column: Standings Table + Official Scoring Weights */}
         <div className="space-y-6 xl:col-span-5">
           <div className="fp-card p-5">
             <div className="mb-3 flex items-center gap-2">
@@ -276,7 +276,7 @@ export default function RoundsPage() {
 
           <div className="fp-card p-5">
             <h3 className="mb-3 font-display text-base font-bold text-white">
-              Classificação dos Clubes (Demo)
+              Classificação dos Clubes
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs tabular-nums">

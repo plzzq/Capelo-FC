@@ -180,7 +180,7 @@ export default function MarketPage() {
             Mercado Avançado de Atletas
           </h1>
           <p className="text-xs text-slate-400">
-            Histórico de preços, mínimo para valorizar, filtros inteligentes e comparação lado a lado • Dados demonstrativos
+            Histórico de preços, mínimo para valorizar, filtros inteligentes e comparação lado a lado
           </p>
         </div>
         <div className="flex items-center gap-2">

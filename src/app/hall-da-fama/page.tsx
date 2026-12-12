@@ -76,7 +76,7 @@ export default function HallOfFamePage() {
         <div className="space-y-2 max-w-xl">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-0.5 text-[11px] font-bold text-amber-300">
             <Crown className="h-3.5 w-3.5" />
-            GALERIA DOS IMORTAIS • DADOS DEMO
+            GALERIA DOS IMORTAIS
           </span>
           <h1 className="font-display text-3xl font-extrabold text-white sm:text-4xl">
             Hall da Fama Capelo FC
