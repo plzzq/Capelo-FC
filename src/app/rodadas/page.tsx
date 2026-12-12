@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Calendar, Clock, CheckCircle2, Radio, Shield, Loader2, BookOpen } from "lucide-react";
+import { Calendar, Clock, CheckCircle2, Radio, Shield, Loader2, BookOpen, ArrowDown, ArrowUp } from "lucide-react";
 import { ClubBadge } from "@/components/BrandMark";
 import { SCORING_RULES_TABLE } from "@/lib/scoring";
 import { cn, formatDateTimeBr, formatPoints } from "@/lib/utils";
@@ -41,23 +41,27 @@ interface ClubStanding {
   losses: number;
   goalsFor: number;
   goalsAgainst: number;
+  leagueId?: number | null;
 }
 
 export default function RoundsPage() {
   const [rounds, setRounds] = useState<RoundItem[]>([]);
-  const [clubs, setClubs] = useState<ClubStanding[]>([]);
+  const [serieAClubs, setSerieAClubs] = useState<ClubStanding[]>([]);
+  const [serieBClubs, setSerieBClubs] = useState<ClubStanding[]>([]);
+  const [leagueTab, setLeagueTab] = useState<"A" | "B">("A");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/rounds", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => {
-        setRounds(d.rounds ?? []);
-        setClubs(d.clubs ?? []);
-        setSelectedId(d.activeRoundId ?? d.rounds?.[0]?.id ?? null);
-      })
-      .finally(() => setLoading(false));
+    Promise.all([
+      fetch("/api/rounds", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/rounds?league=72", { cache: "no-store" }).then((r) => r.json()),
+    ]).then(([dataA, dataB]) => {
+      setRounds(dataA.rounds ?? []);
+      setSerieAClubs(dataA.clubs ?? []);
+      setSerieBClubs(dataB.clubs ?? []);
+      setSelectedId(dataA.activeRoundId ?? dataA.rounds?.[0]?.id ?? null);
+    }).finally(() => setLoading(false));
   }, []);
 
   if (loading) {
@@ -68,6 +72,7 @@ export default function RoundsPage() {
     );
   }
 
+  const clubs = leagueTab === "A" ? serieAClubs : serieBClubs;
   const current = rounds.find((r) => r.id === selectedId) ?? rounds[0];
 
   const statusBadge = (st: string) => {
@@ -275,9 +280,37 @@ export default function RoundsPage() {
           </div>
 
           <div className="fp-card p-5">
-            <h3 className="mb-3 font-display text-base font-bold text-white">
-              Classificação dos Clubes
-            </h3>
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="font-display text-base font-bold text-white">
+                Classificação dos Clubes
+              </h3>
+              <div className="flex gap-1">
+                <button
+                  type="button"
+                  onClick={() => setLeagueTab("A")}
+                  className={cn(
+                    "rounded-lg px-3 py-1 text-xs font-bold transition",
+                    leagueTab === "A"
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                      : "text-slate-400 hover:text-slate-200 border border-slate-700 bg-slate-800/50"
+                  )}
+                >
+                  Série A
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLeagueTab("B")}
+                  className={cn(
+                    "rounded-lg px-3 py-1 text-xs font-bold transition",
+                    leagueTab === "B"
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                      : "text-slate-400 hover:text-slate-200 border border-slate-700 bg-slate-800/50"
+                  )}
+                >
+                  Série B
+                </button>
+              </div>
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs tabular-nums">
                 <thead className="border-b border-slate-800 text-[10px] text-slate-400 uppercase">
@@ -290,24 +323,40 @@ export default function RoundsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
-                  {clubs.map((c, idx) => (
-                    <tr key={c.id}>
-                      <td className="py-2 font-mono text-slate-500">{idx + 1}</td>
-                      <td className="py-2">
-                        <div className="flex items-center gap-2">
-                          <ClubBadge shortName={c.shortName} primaryColor={c.primaryColor} logoUrl={c.logoUrl} size={22} />
-                          <span className="font-semibold text-white">{c.name}</span>
-                        </div>
-                      </td>
-                      <td className="py-2 text-center font-mono font-bold text-emerald-400">
-                        {c.wins * 3 + c.draws}
-                      </td>
-                      <td className="py-2 text-center font-mono text-slate-300">{c.wins}</td>
-                      <td className="py-2 text-center font-mono text-slate-300">
-                        {c.goalsFor - c.goalsAgainst}
-                      </td>
-                    </tr>
-                  ))}
+                  {clubs.map((c, idx) => {
+                    const isRelegated = leagueTab === "A" && idx >= 16 && idx <= 19;
+                    const isPromoted = leagueTab === "B" && idx >= 0 && idx <= 3;
+                    return (
+                      <tr
+                        key={c.id}
+                        className={cn(
+                          isRelegated && "bg-red-500/10 border-l-2 border-red-500",
+                          isPromoted && "bg-green-500/10 border-l-2 border-green-500"
+                        )}
+                      >
+                        <td className="py-2 font-mono text-slate-500">
+                          <span className="inline-flex items-center gap-0.5">
+                            {idx + 1}
+                            {isRelegated && <ArrowDown className="h-3 w-3 text-red-400" />}
+                            {isPromoted && <ArrowUp className="h-3 w-3 text-green-400" />}
+                          </span>
+                        </td>
+                        <td className="py-2">
+                          <div className="flex items-center gap-2">
+                            <ClubBadge shortName={c.shortName} primaryColor={c.primaryColor} logoUrl={c.logoUrl} size={22} />
+                            <span className="font-semibold text-white">{c.name}</span>
+                          </div>
+                        </td>
+                        <td className="py-2 text-center font-mono font-bold text-emerald-400">
+                          {c.wins * 3 + c.draws}
+                        </td>
+                        <td className="py-2 text-center font-mono text-slate-300">{c.wins}</td>
+                        <td className="py-2 text-center font-mono text-slate-300">
+                          {c.goalsFor - c.goalsAgainst}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

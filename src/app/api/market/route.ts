@@ -30,6 +30,9 @@ export async function GET(req: Request) {
     const realPlayers = allPlayersRaw.filter(p => !p.isDemo);
     const allPlayers = realPlayers.length > 0 ? realPlayers : allPlayersRaw;
 
+    // Restrict to Série A clubs (leagueId 71 or null for legacy data)
+    const serieAClubs = allClubs.filter(c => c.leagueId === 71 || c.leagueId == null);
+
     const clubMap = new Map(allClubs.map((c) => [c.id, c]));
 
     const nextFixtureByClub = new Map<
@@ -61,7 +64,12 @@ export async function GET(req: Request) {
       }
     }
 
-    let enriched = allPlayers.map((p) => {
+    let enriched = allPlayers
+      .filter((p) => {
+        const club = clubMap.get(p.clubId);
+        return club?.leagueId === 71 || club?.leagueId == null;
+      })
+      .map((p) => {
       const club = clubMap.get(p.clubId)!;
       const minToAppreciate = getMinPointsToAppreciate(p.price, p.lastPoints, p.gamesPlayed);
       return {
@@ -129,7 +137,7 @@ export async function GET(req: Request) {
     return NextResponse.json({
       players: enriched,
       total: enriched.length,
-      clubs: allClubs,
+      clubs: serieAClubs,
       activeRound,
     });
   } catch (err) {

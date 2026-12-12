@@ -172,6 +172,22 @@ export async function POST(req: Request) {
     }
     const playerMap = new Map(dbPlayers.map((p) => [p.id, p]));
 
+    // Restrict to Série A clubs only
+    const clubIdSet = [...new Set(dbPlayers.map((p) => p.clubId))];
+    if (clubIdSet.length > 0) {
+      const dbClubs = await db.select().from(clubs).where(inArray(clubs.id, clubIdSet));
+      const clubLeagueMap = new Map(dbClubs.map((c) => [c.id, c.leagueId]));
+      for (const player of dbPlayers) {
+        const lg = clubLeagueMap.get(player.clubId);
+        if (lg !== null && lg !== undefined && lg !== 71) {
+          return NextResponse.json(
+            { error: "Apenas jogadores de clubes da Série A podem ser escalados." },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
     let newTotalCost = 0;
     for (const [slotKey, pid] of entries) {
       const expectedPos = validSlotMap.get(slotKey);

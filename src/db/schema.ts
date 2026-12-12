@@ -147,6 +147,7 @@ export const clubs = pgTable("clubs", {
   externalId: text("external_id"),
   isDemo: boolean("is_demo").notNull().default(true),
   logoUrl: text("logo_url"),
+  leagueId: integer("league_id").default(71),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
