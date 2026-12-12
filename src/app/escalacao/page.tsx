@@ -57,6 +57,17 @@ interface MarketPlayer {
   nextFixture: { isHome: boolean; oppShort: string; label: string } | null;
 }
 
+// LAT slots accept ZAG players (and vice versa) because the API does not
+// distinguish laterals from centre-backs at import time.
+const SLOT_ACCEPTED_POSITIONS: Record<string, string[]> = {
+  LAT: ["LAT", "ZAG"],
+  ZAG: ["ZAG", "LAT"],
+  GOL: ["GOL"],
+  MEI: ["MEI"],
+  ATA: ["ATA"],
+  TEC: ["TEC"],
+};
+
 export default function LineupPage() {
   const { user, refreshSession, toast } = useApp();
   const [loading, setLoading] = useState(true);
@@ -169,7 +180,12 @@ export default function LineupPage() {
     }
     const nextSlots: Record<string, PitchPlayerData> = {};
     for (const s of nextDef.slots) {
-      const candidate = poolByPos[s.position]?.shift();
+      const accepted = SLOT_ACCEPTED_POSITIONS[s.position] ?? [s.position];
+      let candidate: PitchPlayerData | undefined;
+      for (const ap of accepted) {
+        candidate = poolByPos[ap]?.shift();
+        if (candidate) break;
+      }
       if (candidate) nextSlots[s.key] = candidate;
     }
     setFormation(nextFormation);
@@ -319,9 +335,10 @@ export default function LineupPage() {
 
   const filteredCandidates = useMemo(() => {
     const pos = selectedSlot.position;
+    const acceptedPositions = SLOT_ACCEPTED_POSITIONS[pos] ?? [pos];
     const q = search.trim().toLowerCase();
     const list = players.filter((p) => {
-      if (p.position !== pos) return false;
+      if (!acceptedPositions.includes(p.position)) return false;
       if (clubFilter !== "ALL" && p.club.id !== Number(clubFilter)) return false;
       if (statusFilter !== "ALL" && p.status !== statusFilter) return false;
       if (

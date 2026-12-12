@@ -3,6 +3,7 @@
 import React from "react";
 import { FORMATIONS, type PitchSlot } from "@/lib/scoring";
 import { cn, formatCoins, formatPoints, getPositionAvatar, STATUS_META, type PlayerStatus } from "@/lib/utils";
+import { proxyImg } from "@/lib/img-proxy";
 import { Plus, Crown, X } from "lucide-react";
 import { ClubBadge } from "./BrandMark";
 
@@ -164,7 +165,7 @@ export function PitchView({
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={player.photoUrl || getPositionAvatar(player.position)}
+                      src={proxyImg(player.photoUrl) || getPositionAvatar(player.position)}
                       alt={player.nickname}
                       className="h-full w-full object-cover object-top"
                     />

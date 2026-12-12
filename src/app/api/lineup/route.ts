@@ -16,6 +16,17 @@ import { FORMATIONS, round2 } from "@/lib/scoring";
 import { trackMissionProgress } from "@/lib/missions";
 import { checkRateLimit, recordSecurityAlert } from "@/lib/security";
 
+// LAT slots accept ZAG players because the import pipeline maps all
+// defenders to ZAG and does not distinguish lateral from centre-back.
+const SLOT_ACCEPTED_POSITIONS: Record<string, string[]> = {
+  LAT: ["LAT", "ZAG"],
+  ZAG: ["ZAG", "LAT"],
+  GOL: ["GOL"],
+  MEI: ["MEI"],
+  ATA: ["ATA"],
+  TEC: ["TEC"],
+};
+
 export const dynamic = "force-dynamic";
 
 export async function GET() {
@@ -190,9 +201,10 @@ export async function POST(req: Request) {
 
     let newTotalCost = 0;
     for (const [slotKey, pid] of entries) {
-      const expectedPos = validSlotMap.get(slotKey);
+      const expectedPos = validSlotMap.get(slotKey)!;
       const player = playerMap.get(pid)!;
-      if (player.position !== expectedPos) {
+      const accepted = SLOT_ACCEPTED_POSITIONS[expectedPos] ?? [expectedPos];
+      if (!accepted.includes(player.position)) {
         return NextResponse.json(
           {
             error: `${player.nickname} (${player.position}) não pode ocupar a vaga ${slotKey} (${expectedPos}).`,
