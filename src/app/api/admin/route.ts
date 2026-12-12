@@ -171,7 +171,7 @@ export async function POST(req: Request) {
         clubId: z.number().int().positive(),
         name: z.string().trim().min(2).max(80),
         nickname: z.string().trim().min(2).max(40),
-        position: z.enum(["GOL", "LAT", "ZAG", "MEI", "ATA", "TEC"]),
+        position: z.enum(["GOL", "ZAG", "MEI", "ATA", "TEC"]),
         status: z.enum(["provavel", "duvida", "suspenso", "lesionado"]).default("provavel"),
         price: z.number().min(1).max(35).default(8),
         shirtNumber: z.number().int().min(0).max(99).default(10),
@@ -211,7 +211,7 @@ export async function POST(req: Request) {
         playerId: z.number().int().positive(),
         nickname: z.string().trim().min(2).max(40).optional(),
         clubId: z.number().int().positive().optional(),
-        position: z.enum(["GOL", "LAT", "ZAG", "MEI", "ATA", "TEC"]).optional(),
+        position: z.enum(["GOL", "ZAG", "MEI", "ATA", "TEC"]).optional(),
         status: z.enum(["provavel", "duvida", "suspenso", "lesionado"]).optional(),
         price: z.number().min(1).max(35).optional(),
       });

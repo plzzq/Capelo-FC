@@ -555,7 +555,7 @@ export default function AdminPage() {
               onChange={(e) => setNewP({ ...newP, position: e.target.value })}
               className="rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-xs text-white sm:col-span-1"
             >
-              {["GOL", "LAT", "ZAG", "MEI", "ATA", "TEC"].map((p) => (
+              {["GOL", "ZAG", "MEI", "ATA", "TEC"].map((p) => (
                 <option key={p} value={p}>{p}</option>
               ))}
             </select>

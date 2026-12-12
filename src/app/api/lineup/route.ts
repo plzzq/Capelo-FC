@@ -16,11 +16,9 @@ import { FORMATIONS, round2 } from "@/lib/scoring";
 import { trackMissionProgress } from "@/lib/missions";
 import { checkRateLimit, recordSecurityAlert } from "@/lib/security";
 
-// LAT slots accept ZAG players because the import pipeline maps all
-// defenders to ZAG and does not distinguish lateral from centre-back.
+// All defenders are ZAG — LAT position has been removed.
 const SLOT_ACCEPTED_POSITIONS: Record<string, string[]> = {
-  LAT: ["LAT", "ZAG"],
-  ZAG: ["ZAG", "LAT"],
+  ZAG: ["ZAG"],
   GOL: ["GOL"],
   MEI: ["MEI"],
   ATA: ["ATA"],

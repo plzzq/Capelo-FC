@@ -33,7 +33,7 @@ export function generateCode(prefix = "", length = 6): string {
   return out;
 }
 
-export type PlayerPosition = "GOL" | "LAT" | "ZAG" | "MEI" | "ATA" | "TEC";
+export type PlayerPosition = "GOL" | "ZAG" | "MEI" | "ATA" | "TEC";
 export type PlayerStatus = "provavel" | "duvida" | "suspenso" | "lesionado";
 
 export const POSITION_META: Record<
@@ -46,13 +46,6 @@ export const POSITION_META: Record<
     short: "GOL",
     color: "bg-amber-500/15 text-amber-300 border-amber-500/35",
     avatar: "/images/avatar-gk.png",
-  },
-  LAT: {
-    label: "Lateral",
-    plural: "Laterais",
-    short: "LAT",
-    color: "bg-sky-500/15 text-sky-300 border-sky-500/35",
-    avatar: "/images/avatar-def.png",
   },
   ZAG: {
     label: "Zagueiro",

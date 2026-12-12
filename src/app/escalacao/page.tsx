@@ -57,11 +57,9 @@ interface MarketPlayer {
   nextFixture: { isHome: boolean; oppShort: string; label: string } | null;
 }
 
-// LAT slots accept ZAG players (and vice versa) because the API does not
-// distinguish laterals from centre-backs at import time.
+// All defenders are ZAG — no LAT position exists anymore.
 const SLOT_ACCEPTED_POSITIONS: Record<string, string[]> = {
-  LAT: ["LAT", "ZAG"],
-  ZAG: ["ZAG", "LAT"],
+  ZAG: ["ZAG"],
   GOL: ["GOL"],
   MEI: ["MEI"],
   ATA: ["ATA"],

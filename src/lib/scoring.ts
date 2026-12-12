@@ -7,7 +7,7 @@ export const SCORING_WEIGHTS = {
   tackles: 1.5,
   saves: 1.0,
   penaltiesSaved: 7.0,
-  goalsConceded: -2.0, // Applies strictly to GOL, LAT, ZAG
+  goalsConceded: -2.0, // Applies strictly to GOL and ZAG
   yellowCards: -1.0,
   redCards: -3.0,
   fouls: -0.5,
@@ -22,7 +22,7 @@ export const SCORING_RULES_TABLE = [
   { code: "DE", key: "saves", label: "Defesa de goleiro", points: 1.0, note: "Defesa difícil/simples" },
   { code: "FC", key: "fouls", label: "Falta cometida", points: -0.5, note: "Qualquer posição" },
   { code: "CA", key: "yellowCards", label: "Cartão amarelo", points: -1.0, note: "Advertência" },
-  { code: "GS", key: "goalsConceded", label: "Gol sofrido", points: -2.0, note: "Apenas GOL, LAT e ZAG" },
+  { code: "GS", key: "goalsConceded", label: "Gol sofrido", points: -2.0, note: "Apenas GOL e ZAG" },
   { code: "CV", key: "redCards", label: "Cartão vermelho", points: -3.0, note: "Expulsão" },
 ] as const;
 
@@ -42,7 +42,7 @@ export interface RawMatchStats {
   adminAdjustment?: number;
 }
 
-const DEFENSIVE_POSITIONS = new Set(["GOL", "LAT", "ZAG"]);
+const DEFENSIVE_POSITIONS = new Set(["GOL", "ZAG"]);
 
 export function round2(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -249,7 +249,7 @@ export interface PitchSlot {
 export interface FormationDef {
   id: string;
   label: string;
-  counts: Record<PlayerPosition, number>;
+  counts: Partial<Record<PlayerPosition, number>>;
   slots: PitchSlot[];
 }
 
@@ -257,7 +257,7 @@ export const FORMATIONS: Record<string, FormationDef> = {
   "4-3-3": {
     id: "4-3-3",
     label: "4-3-3 (Clássica)",
-    counts: { GOL: 1, LAT: 2, ZAG: 2, MEI: 3, ATA: 3, TEC: 1 },
+    counts: { GOL: 1, ZAG: 4, MEI: 3, ATA: 3, TEC: 1 },
     slots: [
       { key: "ATA_1", position: "ATA", label: "ATA", x: 22, y: 15 },
       { key: "ATA_2", position: "ATA", label: "ATA", x: 50, y: 11 },
@@ -265,10 +265,10 @@ export const FORMATIONS: Record<string, FormationDef> = {
       { key: "MEI_1", position: "MEI", label: "MEI", x: 24, y: 40 },
       { key: "MEI_2", position: "MEI", label: "MEI", x: 50, y: 45 },
       { key: "MEI_3", position: "MEI", label: "MEI", x: 76, y: 40 },
-      { key: "LAT_1", position: "LAT", label: "LAT", x: 13, y: 65 },
-      { key: "ZAG_1", position: "ZAG", label: "ZAG", x: 37, y: 69 },
-      { key: "ZAG_2", position: "ZAG", label: "ZAG", x: 63, y: 69 },
-      { key: "LAT_2", position: "LAT", label: "LAT", x: 87, y: 65 },
+      { key: "ZAG_1", position: "ZAG", label: "ZAG", x: 13, y: 65 },
+      { key: "ZAG_2", position: "ZAG", label: "ZAG", x: 37, y: 69 },
+      { key: "ZAG_3", position: "ZAG", label: "ZAG", x: 63, y: 69 },
+      { key: "ZAG_4", position: "ZAG", label: "ZAG", x: 87, y: 65 },
       { key: "GOL_1", position: "GOL", label: "GOL", x: 50, y: 88 },
       { key: "TEC_1", position: "TEC", label: "TEC", x: 14, y: 88 },
     ],
@@ -276,7 +276,7 @@ export const FORMATIONS: Record<string, FormationDef> = {
   "4-4-2": {
     id: "4-4-2",
     label: "4-4-2 (Equilibrada)",
-    counts: { GOL: 1, LAT: 2, ZAG: 2, MEI: 4, ATA: 2, TEC: 1 },
+    counts: { GOL: 1, ZAG: 4, MEI: 4, ATA: 2, TEC: 1 },
     slots: [
       { key: "ATA_1", position: "ATA", label: "ATA", x: 35, y: 14 },
       { key: "ATA_2", position: "ATA", label: "ATA", x: 65, y: 14 },
@@ -284,10 +284,10 @@ export const FORMATIONS: Record<string, FormationDef> = {
       { key: "MEI_2", position: "MEI", label: "MEI", x: 39, y: 44 },
       { key: "MEI_3", position: "MEI", label: "MEI", x: 61, y: 44 },
       { key: "MEI_4", position: "MEI", label: "MEI", x: 84, y: 39 },
-      { key: "LAT_1", position: "LAT", label: "LAT", x: 13, y: 66 },
-      { key: "ZAG_1", position: "ZAG", label: "ZAG", x: 37, y: 70 },
-      { key: "ZAG_2", position: "ZAG", label: "ZAG", x: 63, y: 70 },
-      { key: "LAT_2", position: "LAT", label: "LAT", x: 87, y: 66 },
+      { key: "ZAG_1", position: "ZAG", label: "ZAG", x: 13, y: 66 },
+      { key: "ZAG_2", position: "ZAG", label: "ZAG", x: 37, y: 70 },
+      { key: "ZAG_3", position: "ZAG", label: "ZAG", x: 63, y: 70 },
+      { key: "ZAG_4", position: "ZAG", label: "ZAG", x: 87, y: 66 },
       { key: "GOL_1", position: "GOL", label: "GOL", x: 50, y: 88 },
       { key: "TEC_1", position: "TEC", label: "TEC", x: 14, y: 88 },
     ],
@@ -295,7 +295,7 @@ export const FORMATIONS: Record<string, FormationDef> = {
   "3-5-2": {
     id: "3-5-2",
     label: "3-5-2 (Domínio Meio)",
-    counts: { GOL: 1, LAT: 0, ZAG: 3, MEI: 5, ATA: 2, TEC: 1 },
+    counts: { GOL: 1, ZAG: 3, MEI: 5, ATA: 2, TEC: 1 },
     slots: [
       { key: "ATA_1", position: "ATA", label: "ATA", x: 34, y: 14 },
       { key: "ATA_2", position: "ATA", label: "ATA", x: 66, y: 14 },
@@ -314,7 +314,7 @@ export const FORMATIONS: Record<string, FormationDef> = {
   "3-4-3": {
     id: "3-4-3",
     label: "3-4-3 (Super Ofensiva)",
-    counts: { GOL: 1, LAT: 0, ZAG: 3, MEI: 4, ATA: 3, TEC: 1 },
+    counts: { GOL: 1, ZAG: 3, MEI: 4, ATA: 3, TEC: 1 },
     slots: [
       { key: "ATA_1", position: "ATA", label: "ATA", x: 22, y: 15 },
       { key: "ATA_2", position: "ATA", label: "ATA", x: 50, y: 11 },
@@ -333,7 +333,7 @@ export const FORMATIONS: Record<string, FormationDef> = {
   "4-5-1": {
     id: "4-5-1",
     label: "4-5-1 (Compacta)",
-    counts: { GOL: 1, LAT: 2, ZAG: 2, MEI: 5, ATA: 1, TEC: 1 },
+    counts: { GOL: 1, ZAG: 4, MEI: 5, ATA: 1, TEC: 1 },
     slots: [
       { key: "ATA_1", position: "ATA", label: "ATA", x: 50, y: 13 },
       { key: "MEI_1", position: "MEI", label: "MEI", x: 14, y: 37 },
@@ -341,10 +341,10 @@ export const FORMATIONS: Record<string, FormationDef> = {
       { key: "MEI_3", position: "MEI", label: "MEI", x: 50, y: 33 },
       { key: "MEI_4", position: "MEI", label: "MEI", x: 66, y: 46 },
       { key: "MEI_5", position: "MEI", label: "MEI", x: 86, y: 37 },
-      { key: "LAT_1", position: "LAT", label: "LAT", x: 13, y: 66 },
-      { key: "ZAG_1", position: "ZAG", label: "ZAG", x: 37, y: 70 },
-      { key: "ZAG_2", position: "ZAG", label: "ZAG", x: 63, y: 70 },
-      { key: "LAT_2", position: "LAT", label: "LAT", x: 87, y: 66 },
+      { key: "ZAG_1", position: "ZAG", label: "ZAG", x: 13, y: 66 },
+      { key: "ZAG_2", position: "ZAG", label: "ZAG", x: 37, y: 70 },
+      { key: "ZAG_3", position: "ZAG", label: "ZAG", x: 63, y: 70 },
+      { key: "ZAG_4", position: "ZAG", label: "ZAG", x: 87, y: 66 },
       { key: "GOL_1", position: "GOL", label: "GOL", x: 50, y: 88 },
       { key: "TEC_1", position: "TEC", label: "TEC", x: 14, y: 88 },
     ],
@@ -352,18 +352,18 @@ export const FORMATIONS: Record<string, FormationDef> = {
   "5-3-2": {
     id: "5-3-2",
     label: "5-3-2 (Muralha)",
-    counts: { GOL: 1, LAT: 2, ZAG: 3, MEI: 3, ATA: 2, TEC: 1 },
+    counts: { GOL: 1, ZAG: 5, MEI: 3, ATA: 2, TEC: 1 },
     slots: [
       { key: "ATA_1", position: "ATA", label: "ATA", x: 34, y: 15 },
       { key: "ATA_2", position: "ATA", label: "ATA", x: 66, y: 15 },
       { key: "MEI_1", position: "MEI", label: "MEI", x: 24, y: 41 },
       { key: "MEI_2", position: "MEI", label: "MEI", x: 50, y: 44 },
       { key: "MEI_3", position: "MEI", label: "MEI", x: 76, y: 41 },
-      { key: "LAT_1", position: "LAT", label: "LAT", x: 11, y: 62 },
-      { key: "ZAG_1", position: "ZAG", label: "ZAG", x: 31, y: 69 },
-      { key: "ZAG_2", position: "ZAG", label: "ZAG", x: 50, y: 71 },
-      { key: "ZAG_3", position: "ZAG", label: "ZAG", x: 69, y: 69 },
-      { key: "LAT_2", position: "LAT", label: "LAT", x: 89, y: 62 },
+      { key: "ZAG_1", position: "ZAG", label: "ZAG", x: 11, y: 62 },
+      { key: "ZAG_2", position: "ZAG", label: "ZAG", x: 31, y: 69 },
+      { key: "ZAG_3", position: "ZAG", label: "ZAG", x: 50, y: 71 },
+      { key: "ZAG_4", position: "ZAG", label: "ZAG", x: 69, y: 69 },
+      { key: "ZAG_5", position: "ZAG", label: "ZAG", x: 89, y: 62 },
       { key: "GOL_1", position: "GOL", label: "GOL", x: 50, y: 88 },
       { key: "TEC_1", position: "TEC", label: "TEC", x: 14, y: 88 },
     ],

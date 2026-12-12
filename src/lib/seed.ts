@@ -1,4 +1,4 @@
-import bcrypt from "bcryptjs";
+﻿import bcrypt from "bcryptjs";
 import { db } from "@/db";
 import {
   users,
@@ -40,41 +40,41 @@ import { getPositionAvatar } from "./utils";
 import { CLUBS_DATA, PLAYERS_DATA } from "./rosters";
 
 const CARDS_DATA = [
-  { title: "Neymar Jr", subtitle: "Retorno Triunfal 2025", position: "MEI", clubLabel: "SAN", rarity: "lendaria", isHistoric: false, ratingDisplay: 96, accentColor: "#18181b", lore: "Magia pura, drible desconcertante e liderança técnica na Vila Belmiro.", img: "/images/players/neymar.jpg" },
-  { title: "Gabriel Barbosa", subtitle: "Predador da Vila 2025", position: "ATA", clubLabel: "SAN", rarity: "epica", isHistoric: false, ratingDisplay: 91, accentColor: "#18181b", lore: "Poder de decisão nos grandes clássicos e frieza cirúrgica de canhota.", img: "/images/players/gabriel-barbosa.jpg" },
-  { title: "Vitor Roque", subtitle: "Tigre Alviverde 2025", position: "ATA", clubLabel: "PAL", rarity: "epica", isHistoric: false, ratingDisplay: 92, accentColor: "#007a3d", lore: "Arranque explosivo, potência física e presença dominante na grande área.", img: "/images/players/vitor-roque.jpg" },
-  { title: "Pedro", subtitle: "Artilheiro Letal 2025", position: "ATA", clubLabel: "FLA", rarity: "epica", isHistoric: false, ratingDisplay: 92, accentColor: "#dc2626", lore: "Referência técnica e faro de gol implacável dentro da área.", img: "/images/players/pedro.jpg" },
-  { title: "Arrascaeta", subtitle: "Maestria Rubro-Negra 2025", position: "MEI", clubLabel: "FLA", rarity: "epica", isHistoric: false, ratingDisplay: 91, accentColor: "#ef4444", lore: "Visão de jogo periférica e passes decisivos em grandes finais.", img: "/images/players/arrascaeta.jpg" },
-  { title: "Hulk", subtitle: "Super-Herói Tricolor 2025", position: "ATA", clubLabel: "FLU", rarity: "epica", isHistoric: false, ratingDisplay: 91, accentColor: "#059669", lore: "Potência física absurda e canhotadas indefensáveis no ângulo.", img: "/images/players/hulk.jpg" },
-  { title: "Memphis Depay", subtitle: "Estrela Internacional 2025", position: "ATA", clubLabel: "COR", rarity: "epica", isHistoric: false, ratingDisplay: 92, accentColor: "#38bdf8", lore: "Estilo mundial, finalizações de média distância e presença imponente.", img: "/images/players/memphis-depay.jpg" },
-  { title: "Thiago Silva", subtitle: "Monstro das Laranjeiras 2025", position: "ZAG", clubLabel: "FLU", rarity: "rara", isHistoric: false, ratingDisplay: 88, accentColor: "#10b981", lore: "Leitura de jogo soberana, tempo de bola perfeito e liderança nata.", img: "/images/players/thiago-silva.jpg" },
-  { title: "Hakim Ziyech", subtitle: "Mago de General Severiano 2025", position: "MEI", clubLabel: "BOT", rarity: "epica", isHistoric: false, ratingDisplay: 90, accentColor: "#38bdf8", lore: "Batida na bola com efeito cirúrgico e lançamentos precisos.", img: "/images/players/ziyech.jpg" },
-  { title: "Felipe Anderson", subtitle: "Dínamo Alviverde 2025", position: "MEI", clubLabel: "PAL", rarity: "rara", isHistoric: false, ratingDisplay: 88, accentColor: "#007a3d", lore: "Visão tática moderna, versatilidade e dinâmica de alto nível europeu.", img: "/images/players/felipe-anderson.jpg" },
-  { title: "Rodrigo Garro", subtitle: "Camisa 8 Criador 2025", position: "MEI", clubLabel: "COR", rarity: "rara", isHistoric: false, ratingDisplay: 88, accentColor: "#38bdf8", lore: "Especialista em bolas paradas e visão de jogo aguçada.", img: "/images/players/rodrigo-garro.jpg" },
-  { title: "Bernard", subtitle: "Alegria nas Pernas 2025", position: "MEI", clubLabel: "CAM", rarity: "rara", isHistoric: false, ratingDisplay: 86, accentColor: "#fbbf24", lore: "Velocidade vertiginosa e infiltrações que desmontam qualquer marcação.", img: "/images/players/bernard.jpg" },
+  { title: "Neymar Jr", subtitle: "Retorno Triunfal 2025", position: "MEI", clubLabel: "SAN", rarity: "lendaria", isHistoric: false, ratingDisplay: 96, accentColor: "#18181b", lore: "Magia pura, drible desconcertante e lideranÃ§a tÃ©cnica na Vila Belmiro.", img: "/images/players/neymar.jpg" },
+  { title: "Gabriel Barbosa", subtitle: "Predador da Vila 2025", position: "ATA", clubLabel: "SAN", rarity: "epica", isHistoric: false, ratingDisplay: 91, accentColor: "#18181b", lore: "Poder de decisÃ£o nos grandes clÃ¡ssicos e frieza cirÃºrgica de canhota.", img: "/images/players/gabriel-barbosa.jpg" },
+  { title: "Vitor Roque", subtitle: "Tigre Alviverde 2025", position: "ATA", clubLabel: "PAL", rarity: "epica", isHistoric: false, ratingDisplay: 92, accentColor: "#007a3d", lore: "Arranque explosivo, potÃªncia fÃ­sica e presenÃ§a dominante na grande Ã¡rea.", img: "/images/players/vitor-roque.jpg" },
+  { title: "Pedro", subtitle: "Artilheiro Letal 2025", position: "ATA", clubLabel: "FLA", rarity: "epica", isHistoric: false, ratingDisplay: 92, accentColor: "#dc2626", lore: "ReferÃªncia tÃ©cnica e faro de gol implacÃ¡vel dentro da Ã¡rea.", img: "/images/players/pedro.jpg" },
+  { title: "Arrascaeta", subtitle: "Maestria Rubro-Negra 2025", position: "MEI", clubLabel: "FLA", rarity: "epica", isHistoric: false, ratingDisplay: 91, accentColor: "#ef4444", lore: "VisÃ£o de jogo perifÃ©rica e passes decisivos em grandes finais.", img: "/images/players/arrascaeta.jpg" },
+  { title: "Hulk", subtitle: "Super-HerÃ³i Tricolor 2025", position: "ATA", clubLabel: "FLU", rarity: "epica", isHistoric: false, ratingDisplay: 91, accentColor: "#059669", lore: "PotÃªncia fÃ­sica absurda e canhotadas indefensÃ¡veis no Ã¢ngulo.", img: "/images/players/hulk.jpg" },
+  { title: "Memphis Depay", subtitle: "Estrela Internacional 2025", position: "ATA", clubLabel: "COR", rarity: "epica", isHistoric: false, ratingDisplay: 92, accentColor: "#38bdf8", lore: "Estilo mundial, finalizaÃ§Ãµes de mÃ©dia distÃ¢ncia e presenÃ§a imponente.", img: "/images/players/memphis-depay.jpg" },
+  { title: "Thiago Silva", subtitle: "Monstro das Laranjeiras 2025", position: "ZAG", clubLabel: "FLU", rarity: "rara", isHistoric: false, ratingDisplay: 88, accentColor: "#10b981", lore: "Leitura de jogo soberana, tempo de bola perfeito e lideranÃ§a nata.", img: "/images/players/thiago-silva.jpg" },
+  { title: "Hakim Ziyech", subtitle: "Mago de General Severiano 2025", position: "MEI", clubLabel: "BOT", rarity: "epica", isHistoric: false, ratingDisplay: 90, accentColor: "#38bdf8", lore: "Batida na bola com efeito cirÃºrgico e lanÃ§amentos precisos.", img: "/images/players/ziyech.jpg" },
+  { title: "Felipe Anderson", subtitle: "DÃ­namo Alviverde 2025", position: "MEI", clubLabel: "PAL", rarity: "rara", isHistoric: false, ratingDisplay: 88, accentColor: "#007a3d", lore: "VisÃ£o tÃ¡tica moderna, versatilidade e dinÃ¢mica de alto nÃ­vel europeu.", img: "/images/players/felipe-anderson.jpg" },
+  { title: "Rodrigo Garro", subtitle: "Camisa 8 Criador 2025", position: "MEI", clubLabel: "COR", rarity: "rara", isHistoric: false, ratingDisplay: 88, accentColor: "#38bdf8", lore: "Especialista em bolas paradas e visÃ£o de jogo aguÃ§ada.", img: "/images/players/rodrigo-garro.jpg" },
+  { title: "Bernard", subtitle: "Alegria nas Pernas 2025", position: "MEI", clubLabel: "CAM", rarity: "rara", isHistoric: false, ratingDisplay: 86, accentColor: "#fbbf24", lore: "Velocidade vertiginosa e infiltraÃ§Ãµes que desmontam qualquer marcaÃ§Ã£o.", img: "/images/players/bernard.jpg" },
   // 4 Special Historic Legends (Purely Cosmetic Collector Pieces)
-  { title: "Lenda #10 de 1981", subtitle: "Ícone Histórico • Coleção Ouro", position: "MEI", clubLabel: "LEN", rarity: "lendaria", isHistoric: true, ratingDisplay: 98, accentColor: "#fbbf24", lore: "Carta comemorativa cosmética em homenagem aos grandes camisas 10 clássicos da década de 80.", img: "/images/card-legend.png" },
-  { title: "Artilheiro de 1994", subtitle: "Ícone Histórico • Coleção Ouro", position: "ATA", clubLabel: "LEN", rarity: "lendaria", isHistoric: true, ratingDisplay: 97, accentColor: "#f59e0b", lore: "Peça colecionável inspirada na frieza lendária dos baixinhos goleadores dos anos 90.", img: "/images/card-legend.png" },
-  { title: "Muralha de 1999", subtitle: "Ícone Histórico • Coleção Ouro", position: "GOL", clubLabel: "LEN", rarity: "lendaria", isHistoric: true, ratingDisplay: 96, accentColor: "#eab308", lore: "Tributo cosmético às noites épicas de pênaltis defendidos no futebol brasileiro.", img: "/images/avatar-gk.png" },
-  { title: "Maestro de 2005", subtitle: "Ícone Histórico • Coleção Ouro", position: "MEI", clubLabel: "LEN", rarity: "lendaria", isHistoric: true, ratingDisplay: 96, accentColor: "#d97706", lore: "Homenagem exclusiva à elegância dos meias armadores que encantaram estádios lotados.", img: "/images/card-legend.png" },
+  { title: "Lenda #10 de 1981", subtitle: "Ãcone HistÃ³rico â€¢ ColeÃ§Ã£o Ouro", position: "MEI", clubLabel: "LEN", rarity: "lendaria", isHistoric: true, ratingDisplay: 98, accentColor: "#fbbf24", lore: "Carta comemorativa cosmÃ©tica em homenagem aos grandes camisas 10 clÃ¡ssicos da dÃ©cada de 80.", img: "/images/card-legend.png" },
+  { title: "Artilheiro de 1994", subtitle: "Ãcone HistÃ³rico â€¢ ColeÃ§Ã£o Ouro", position: "ATA", clubLabel: "LEN", rarity: "lendaria", isHistoric: true, ratingDisplay: 97, accentColor: "#f59e0b", lore: "PeÃ§a colecionÃ¡vel inspirada na frieza lendÃ¡ria dos baixinhos goleadores dos anos 90.", img: "/images/card-legend.png" },
+  { title: "Muralha de 1999", subtitle: "Ãcone HistÃ³rico â€¢ ColeÃ§Ã£o Ouro", position: "GOL", clubLabel: "LEN", rarity: "lendaria", isHistoric: true, ratingDisplay: 96, accentColor: "#eab308", lore: "Tributo cosmÃ©tico Ã s noites Ã©picas de pÃªnaltis defendidos no futebol brasileiro.", img: "/images/avatar-gk.png" },
+  { title: "Maestro de 2005", subtitle: "Ãcone HistÃ³rico â€¢ ColeÃ§Ã£o Ouro", position: "MEI", clubLabel: "LEN", rarity: "lendaria", isHistoric: true, ratingDisplay: 96, accentColor: "#d97706", lore: "Homenagem exclusiva Ã  elegÃ¢ncia dos meias armadores que encantaram estÃ¡dios lotados.", img: "/images/card-legend.png" },
 ];
 
 const MISSIONS_DATA = [
-  { code: "SAVE_LINEUP", title: "Pronto pro Apito", description: "Salve sua escalação completa na rodada aberta.", type: "daily", targetCount: 1, rewardXp: 120, rewardCoins: 2.0, badgeIcon: "shield", unlockTitle: "Estrategista Ativo", unlockFrame: null },
-  { code: "PLACE_PREDICTION", title: "Oráculo da Rodada", description: "Envie pelo menos 3 palpites na aba Modo Palpites.", type: "daily", targetCount: 3, rewardXp: 150, rewardCoins: 2.5, badgeIcon: "target", unlockTitle: "Mestre dos Palpites", unlockFrame: "cyan" },
-  { code: "SHARE_POST", title: "Voz da Arquibancada", description: "Publique ou compartilhe sua escalação na Rede Social.", type: "daily", targetCount: 1, rewardXp: 100, rewardCoins: 1.5, badgeIcon: "message", unlockTitle: null, unlockFrame: null },
-  { code: "JOIN_LEAGUE", title: "Espírito de Liga", description: "Entre ou crie uma liga para disputar o ranking.", type: "weekly", targetCount: 1, rewardXp: 180, rewardCoins: 3.0, badgeIcon: "trophy", unlockTitle: "Capitão de Liga", unlockFrame: null },
+  { code: "SAVE_LINEUP", title: "Pronto pro Apito", description: "Salve sua escalaÃ§Ã£o completa na rodada aberta.", type: "daily", targetCount: 1, rewardXp: 120, rewardCoins: 2.0, badgeIcon: "shield", unlockTitle: "Estrategista Ativo", unlockFrame: null },
+  { code: "PLACE_PREDICTION", title: "OrÃ¡culo da Rodada", description: "Envie pelo menos 3 palpites na aba Modo Palpites.", type: "daily", targetCount: 3, rewardXp: 150, rewardCoins: 2.5, badgeIcon: "target", unlockTitle: "Mestre dos Palpites", unlockFrame: "cyan" },
+  { code: "SHARE_POST", title: "Voz da Arquibancada", description: "Publique ou compartilhe sua escalaÃ§Ã£o na Rede Social.", type: "daily", targetCount: 1, rewardXp: 100, rewardCoins: 1.5, badgeIcon: "message", unlockTitle: null, unlockFrame: null },
+  { code: "JOIN_LEAGUE", title: "EspÃ­rito de Liga", description: "Entre ou crie uma liga para disputar o ranking.", type: "weekly", targetCount: 1, rewardXp: 180, rewardCoins: 3.0, badgeIcon: "trophy", unlockTitle: "CapitÃ£o de Liga", unlockFrame: null },
   { code: "CREATE_X1", title: "Desafio Aceito", description: "Envie ou aceite um duelo no Modo X1.", type: "weekly", targetCount: 1, rewardXp: 200, rewardCoins: 3.5, badgeIcon: "swords", unlockTitle: "Gladiador X1", unlockFrame: "flame" },
-  { code: "OPEN_PACK", title: "Colecionador Pro", description: "Abra um pacote cosmético no Álbum de Cartas.", type: "weekly", targetCount: 1, rewardXp: 140, rewardCoins: 1.0, badgeIcon: "sparkles", unlockTitle: "Curador de Relíquias", unlockFrame: "violet" },
+  { code: "OPEN_PACK", title: "Colecionador Pro", description: "Abra um pacote cosmÃ©tico no Ãlbum de Cartas.", type: "weekly", targetCount: 1, rewardXp: 140, rewardCoins: 1.0, badgeIcon: "sparkles", unlockTitle: "Curador de RelÃ­quias", unlockFrame: "violet" },
   { code: "USE_AI", title: "Olheiro Digital", description: "Consulte o Assistente de IA para otimizar seu elenco.", type: "special", targetCount: 1, rewardXp: 160, rewardCoins: 2.0, badgeIcon: "brain", unlockTitle: "Analista de Dados", unlockFrame: null },
-  { code: "CUSTOMIZE_CLUB", title: "Identidade Própria", description: "Personalize o escudo ou uniforme do seu clube no Perfil.", type: "special", targetCount: 1, rewardXp: 220, rewardCoins: 4.0, badgeIcon: "palette", unlockTitle: "Presidente Lendário", unlockFrame: "gold" },
+  { code: "CUSTOMIZE_CLUB", title: "Identidade PrÃ³pria", description: "Personalize o escudo ou uniforme do seu clube no Perfil.", type: "special", targetCount: 1, rewardXp: 220, rewardCoins: 4.0, badgeIcon: "palette", unlockTitle: "Presidente LendÃ¡rio", unlockFrame: "gold" },
 ];
 
 export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; message: string }> {
   const existingClubs = await db.select({ count: sql<number>`count(*)::int` }).from(clubs);
   if ((existingClubs[0]?.count ?? 0) > 0) {
     if (forceLog) console.log("[seed] Database already seeded. Skipping.");
-    return { seeded: false, message: "Banco de dados já inicializado." };
+    return { seeded: false, message: "Banco de dados jÃ¡ inicializado." };
   }
 
   if (forceLog) console.log("[seed] Initializing Capelo FC demonstration dataset...");
@@ -111,13 +111,13 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
           coachBonusDesc: p.bonusDesc ?? null,
           coachBonusCap: 2.0,
           statsSummary: {
-            goals: p.position === "ATA" ? Math.max(1, Math.round(p.avg * 0.7)) : p.position === "MEI" ? Math.max(0, Math.round(p.avg * 0.4)) : p.position === "ZAG" || p.position === "LAT" ? (idx % 3 === 0 ? 1 : 0) : 0,
-            assists: p.position === "MEI" ? Math.max(1, Math.round(p.avg * 0.55)) : p.position === "LAT" ? Math.max(0, Math.round(p.avg * 0.35)) : p.position === "ATA" ? 2 + (idx % 3) : 0,
+            goals: p.position === "ATA" ? Math.max(1, Math.round(p.avg * 0.7)) : p.position === "MEI" ? Math.max(0, Math.round(p.avg * 0.4)) : p.position === "ZAG" ? (idx % 3 === 0 ? 1 : 0) : 0,
+            assists: p.position === "MEI" ? Math.max(1, Math.round(p.avg * 0.55)) : p.position === "ZAG" ? Math.max(0, Math.round(p.avg * 0.35)) : p.position === "ATA" ? 2 + (idx % 3) : 0,
             shotsSaved: p.position === "ATA" || p.position === "MEI" ? 5 + (idx % 9) : 1 + (idx % 3),
-            tackles: p.position === "LAT" || p.position === "ZAG" ? 14 + (idx % 12) : p.position === "MEI" ? 9 + (idx % 8) : 3 + (idx % 4),
+            tackles: p.position === "ZAG" ? 14 + (idx % 12) : p.position === "MEI" ? 9 + (idx % 8) : 3 + (idx % 4),
             saves: p.position === "GOL" ? 22 + (idx % 15) : 0,
             penaltiesSaved: p.position === "GOL" && idx % 4 === 0 ? 1 : 0,
-            goalsConceded: p.position === "GOL" || p.position === "LAT" || p.position === "ZAG" ? 5 + (idx % 7) : 0,
+            goalsConceded: p.position === "GOL" || p.position === "ZAG" ? 5 + (idx % 7) : 0,
             yellowCards: 1 + (idx % 4),
             redCards: idx % 17 === 0 ? 1 : 0,
             fouls: 6 + (idx % 10),
@@ -204,8 +204,8 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
         budget: 112.4,
         xp: 1420,
         level: 6,
-        activeTitle: "Presidente Lendário",
-        unlockedTitles: ["Estreante em Campo", "Presidente Lendário", "Analista de Dados"],
+        activeTitle: "Presidente LendÃ¡rio",
+        unlockedTitles: ["Estreante em Campo", "Presidente LendÃ¡rio", "Analista de Dados"],
         activeFrame: "gold",
         unlockedFrames: ["emerald", "gold", "cyan"],
         themeAccent: "emerald",
@@ -222,7 +222,7 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
         passwordHash: demoHash,
         role: "user",
         clubName: "Esmeralda FC",
-        bio: "Focado em valorização inteligente e ataques ofensivos no 4-3-3.",
+        bio: "Focado em valorizaÃ§Ã£o inteligente e ataques ofensivos no 4-3-3.",
         budget: 18.6,
         xp: 640,
         level: 3,
@@ -243,13 +243,13 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
         email: "carla@demo.fp",
         passwordHash: botHash,
         role: "user",
-        clubName: "Atlético Aurora",
-        bio: "Aposta forte em laterais ladrões de bola e zagueiros artilheiros.",
+        clubName: "AtlÃ©tico Aurora",
+        bio: "Aposta forte em laterais ladrÃµes de bola e zagueiros artilheiros.",
         budget: 24.1,
         xp: 980,
         level: 4,
-        activeTitle: "Capitão de Liga",
-        unlockedTitles: ["Estreante em Campo", "Capitão de Liga"],
+        activeTitle: "CapitÃ£o de Liga",
+        unlockedTitles: ["Estreante em Campo", "CapitÃ£o de Liga"],
         activeFrame: "cyan",
         unlockedFrames: ["emerald", "cyan"],
         crestConfig: makeCrest("diamond", "#22d3ee", "#0f172a", "vertical", "star", "AUR"),
@@ -265,7 +265,7 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
         passwordHash: botHash,
         role: "user",
         clubName: "Tropa do Gramado",
-        bio: "Quem não arrisca no capitão não levanta taça.",
+        bio: "Quem nÃ£o arrisca no capitÃ£o nÃ£o levanta taÃ§a.",
         budget: 19.3,
         xp: 810,
         level: 4,
@@ -285,8 +285,8 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
         email: "bianca@demo.fp",
         passwordHash: botHash,
         role: "user",
-        clubName: "Valkírias SC",
-        bio: "Métricas esperadas, mando de campo e calma no mercado.",
+        clubName: "ValkÃ­rias SC",
+        bio: "MÃ©tricas esperadas, mando de campo e calma no mercado.",
         budget: 26.8,
         xp: 1120,
         level: 5,
@@ -328,7 +328,7 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
         passwordHash: botHash,
         role: "user",
         clubName: "Nordeste United",
-        bio: "Defesa sólida fora de casa e ataque veloz em casa.",
+        bio: "Defesa sÃ³lida fora de casa e ataque veloz em casa.",
         budget: 17.9,
         xp: 720,
         level: 3,
@@ -353,8 +353,8 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
         budget: 22.4,
         xp: 890,
         level: 4,
-        activeTitle: "Curador de Relíquias",
-        unlockedTitles: ["Estreante em Campo", "Curador de Relíquias"],
+        activeTitle: "Curador de RelÃ­quias",
+        unlockedTitles: ["Estreante em Campo", "Curador de RelÃ­quias"],
         activeFrame: "gold",
         unlockedFrames: ["emerald", "gold"],
         crestConfig: makeCrest("shield", "#10b981", "#14532d", "solid", "star", "OVF"),
@@ -456,12 +456,12 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
   // 7. Insert R11 sample player round stats matching official rules
   const r11Stats = insertedPlayers.slice(0, 72).map((p, i) => {
     const goals = p.position === "ATA" && i % 3 === 0 ? 1 : p.position === "MEI" && i % 4 === 0 ? 1 : 0;
-    const assists = p.position === "MEI" && i % 3 === 1 ? 1 : p.position === "LAT" && i % 4 === 0 ? 1 : 0;
-    const tackles = p.position === "LAT" || p.position === "ZAG" ? 2 + (i % 4) : p.position === "MEI" ? 1 + (i % 3) : i % 2;
+    const assists = p.position === "MEI" && i % 3 === 1 ? 1 : p.position === "ZAG" && i % 4 === 0 ? 1 : 0;
+    const tackles = p.position === "ZAG" ? 2 + (i % 4) : p.position === "MEI" ? 1 + (i % 3) : i % 2;
     const shotsSaved = p.position === "ATA" || p.position === "MEI" ? 1 + (i % 2) : 0;
     const saves = p.position === "GOL" ? 3 + (i % 5) : 0;
     const penaltiesSaved = p.position === "GOL" && i === 4 ? 1 : 0;
-    const goalsConceded = (p.position === "GOL" || p.position === "LAT" || p.position === "ZAG") && i % 2 === 1 ? 1 : 0;
+    const goalsConceded = (p.position === "GOL" || p.position === "ZAG") && i % 2 === 1 ? 1 : 0;
     const yellowCards = i % 5 === 0 ? 1 : 0;
     const fouls = i % 3;
     const calculatedPoints = calculatePlayerPoints(p.position, {
@@ -527,14 +527,14 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
         ["LAT_1", "Luciano Juba"],
         ["LAT_2", "Reinaldo"],
         ["ZAG_1", "Thiago Silva"],
-        ["ZAG_2", "Léo Pelé"],
+        ["ZAG_2", "LÃ©o PelÃ©"],
         ["MEI_1", "Rodrigo Garro"],
         ["MEI_2", "Bernard"],
         ["MEI_3", "Alisson"],
-        ["ATA_1", "Carlos Vinícius"],
+        ["ATA_1", "Carlos VinÃ­cius"],
         ["ATA_2", "Kaio Jorge"],
         ["ATA_3", "B. Henrique"],
-        ["TEC_1", "Filipe Luís"],
+        ["TEC_1", "Filipe LuÃ­s"],
       ],
       captain: "B. Henrique",
     },
@@ -546,11 +546,11 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
         ["LAT_1", "Alex Telles"],
         ["LAT_2", "Cuiabano"],
         ["ZAG_1", "Gabriel Paulista"],
-        ["ZAG_2", "Léo Ortiz"],
-        ["MEI_1", "Lucas Paquetá"],
+        ["ZAG_2", "LÃ©o Ortiz"],
+        ["MEI_1", "Lucas PaquetÃ¡"],
         ["MEI_2", "Felipe Anderson"],
         ["MEI_3", "Jean Lucas"],
-        ["ATA_1", "Júnior Santos"],
+        ["ATA_1", "JÃºnior Santos"],
         ["ATA_2", "Vitor Roque"],
         ["ATA_3", "Pedro"],
         ["TEC_1", "Abel Ferreira"],
@@ -565,7 +565,7 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
         ["LAT_1", "Fagner"],
         ["LAT_2", "Samuel Xavier"],
         ["ZAG_1", "Junior Alonso"],
-        ["ZAG_2", "Léo Pelé"],
+        ["ZAG_2", "LÃ©o PelÃ©"],
         ["MEI_1", "Arrascaeta"],
         ["MEI_2", "Ziyech"],
         ["MEI_3", "Ganso"],
@@ -580,13 +580,13 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
       userId: rafael.id,
       formation: "4-3-3",
       picks: [
-        ["GOL_1", "Fábio"],
+        ["GOL_1", "FÃ¡bio"],
         ["LAT_1", "Renan Lodi"],
         ["LAT_2", "Claudinho"],
         ["ZAG_1", "Thiago Silva"],
         ["ZAG_2", "Lyanco"],
         ["MEI_1", "Rodrigo Garro"],
-        ["MEI_2", "Saúl Ñíguez"],
+        ["MEI_2", "SaÃºl Ã‘Ã­guez"],
         ["MEI_3", "Jadson"],
         ["ATA_1", "Gabriel Barbosa"],
         ["ATA_2", "Stiven Mendoza"],
@@ -656,7 +656,7 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
     .values([
       {
         name: "Liga Oficial Brasil PRO",
-        description: "Competição aberta principal da temporada demonstrativa 2025.",
+        description: "CompetiÃ§Ã£o aberta principal da temporada demonstrativa 2025.",
         ownerId: adminUser.id,
         type: "public",
         inviteCode: "BRPRO25",
@@ -665,7 +665,7 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
       },
       {
         name: "Copa Esmeralda Amigos",
-        description: "Liga privada da resenha semanal com código de convite ESMER25.",
+        description: "Liga privada da resenha semanal com cÃ³digo de convite ESMER25.",
         ownerId: demoUser.id,
         type: "private",
         inviteCode: "ESMER25",
@@ -673,7 +673,7 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
         isOfficial: false,
       },
       {
-        name: "Mestres da Valorização",
+        name: "Mestres da ValorizaÃ§Ã£o",
         description: "Para quem ama garimpar bons e baratos e multiplicar cartoletas.",
         ownerId: bianca.id,
         type: "public",
@@ -697,12 +697,12 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
 
   // 11. League Champions / Hall of Fame (Clearly flagged demo)
   await db.insert(leagueChampions).values([
-    { leagueId: ligaOficial.id, leagueName: "Liga Oficial Brasil PRO", season: 2024, winnerName: "Bianca Ferreira", winnerClub: "Valkírias SC", winnerUserId: bianca.id, totalPoints: 2841.6, category: "season", badgeLabel: "Campeã Geral 2024", isDemo: true },
-    { leagueId: ligaOficial.id, leagueName: "Liga Oficial Brasil PRO", season: 2023, winnerName: "Carla Mendes", winnerClub: "Atlético Aurora", winnerUserId: carla.id, totalPoints: 2794.2, category: "season", badgeLabel: "Campeã Geral 2023", isDemo: true },
-    { leagueId: ligaAmigos.id, leagueName: "Copa Esmeralda Amigos", season: 2024, winnerName: "Rafael Nogueira", winnerClub: "Tropa do Gramado", winnerUserId: rafael.id, totalPoints: 2688.9, category: "league", badgeLabel: "Campeão da Resenha", isDemo: true },
-    { leagueId: null, leagueName: "Recorde de Pontuação em Rodada", season: 2024, winnerName: "Carla Mendes", winnerClub: "Atlético Aurora", winnerUserId: carla.id, totalPoints: 142.85, category: "round_record", badgeLabel: "Mito Histórico", isDemo: true },
-    { leagueId: null, leagueName: "Rei da Arena X1", season: 2024, winnerName: "Ricardo Almeida", winnerClub: "Diretoria Pro FC", winnerUserId: adminUser.id, totalPoints: 29, category: "x1_king", badgeLabel: "29 Vitórias X1", isDemo: true },
-    { leagueId: null, leagueName: "Oráculo dos Palpites", season: 2024, winnerName: "Bianca Ferreira", winnerClub: "Valkírias SC", winnerUserId: bianca.id, totalPoints: 318, category: "oracle", badgeLabel: "318 pts Palpites", isDemo: true },
+    { leagueId: ligaOficial.id, leagueName: "Liga Oficial Brasil PRO", season: 2024, winnerName: "Bianca Ferreira", winnerClub: "ValkÃ­rias SC", winnerUserId: bianca.id, totalPoints: 2841.6, category: "season", badgeLabel: "CampeÃ£ Geral 2024", isDemo: true },
+    { leagueId: ligaOficial.id, leagueName: "Liga Oficial Brasil PRO", season: 2023, winnerName: "Carla Mendes", winnerClub: "AtlÃ©tico Aurora", winnerUserId: carla.id, totalPoints: 2794.2, category: "season", badgeLabel: "CampeÃ£ Geral 2023", isDemo: true },
+    { leagueId: ligaAmigos.id, leagueName: "Copa Esmeralda Amigos", season: 2024, winnerName: "Rafael Nogueira", winnerClub: "Tropa do Gramado", winnerUserId: rafael.id, totalPoints: 2688.9, category: "league", badgeLabel: "CampeÃ£o da Resenha", isDemo: true },
+    { leagueId: null, leagueName: "Recorde de PontuaÃ§Ã£o em Rodada", season: 2024, winnerName: "Carla Mendes", winnerClub: "AtlÃ©tico Aurora", winnerUserId: carla.id, totalPoints: 142.85, category: "round_record", badgeLabel: "Mito HistÃ³rico", isDemo: true },
+    { leagueId: null, leagueName: "Rei da Arena X1", season: 2024, winnerName: "Ricardo Almeida", winnerClub: "Diretoria Pro FC", winnerUserId: adminUser.id, totalPoints: 29, category: "x1_king", badgeLabel: "29 VitÃ³rias X1", isDemo: true },
+    { leagueId: null, leagueName: "OrÃ¡culo dos Palpites", season: 2024, winnerName: "Bianca Ferreira", winnerClub: "ValkÃ­rias SC", winnerUserId: bianca.id, totalPoints: 318, category: "oracle", badgeLabel: "318 pts Palpites", isDemo: true },
   ]);
 
   // 12. Collectible Cards & Starter Albums (100% cosmetic)
@@ -761,7 +761,7 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
       opponentScore: 74.1,
       winnerId: demoUser.id,
       inviteCode: "X1FIN91",
-      message: "Valendo a liderança da resenha na Rodada 11!",
+      message: "Valendo a lideranÃ§a da resenha na Rodada 11!",
     },
     {
       challengerId: demoUser.id,
@@ -816,8 +816,8 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
   const [grp] = await db
     .insert(friendGroups)
     .values([
-      { name: "Clube dos Mitadores", description: "Dicas de capitão e valorização antes do mercado fechar.", ownerId: demoUser.id, inviteCode: "MITOS25" },
-      { name: "Analistas do Scout", description: "Debates táticos sobre desarmes, mando de campo e goleiros.", ownerId: bianca.id, inviteCode: "SCOUT25" },
+      { name: "Clube dos Mitadores", description: "Dicas de capitÃ£o e valorizaÃ§Ã£o antes do mercado fechar.", ownerId: demoUser.id, inviteCode: "MITOS25" },
+      { name: "Analistas do Scout", description: "Debates tÃ¡ticos sobre desarmes, mando de campo e goleiros.", ownerId: bianca.id, inviteCode: "SCOUT25" },
     ])
     .returning();
 
@@ -840,7 +840,7 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
     .values([
       {
         userId: demoUser.id,
-        content: "Escalei o Esmeralda FC no 4-3-3 mirando regularidade e valorização para a Rodada 12! O que acharam do Bruno Henrique como capitão no clássico?",
+        content: "Escalei o Esmeralda FC no 4-3-3 mirando regularidade e valorizaÃ§Ã£o para a Rodada 12! O que acharam do Bruno Henrique como capitÃ£o no clÃ¡ssico?",
         lineupSnapshot: {
           roundNumber: 12,
           formation: "4-3-3",
@@ -855,21 +855,21 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
       },
       {
         userId: bianca.id,
-        content: "Olho na tabela da Rodada 12: Palmeiras recebe o Grêmio e o Weverton + Gustavo Gómez chegam com ótimo potencial de saldo e pontuação consistente.",
+        content: "Olho na tabela da Rodada 12: Palmeiras recebe o GrÃªmio e o Weverton + Gustavo GÃ³mez chegam com Ã³timo potencial de saldo e pontuaÃ§Ã£o consistente.",
         likesCount: 4,
         commentsCount: 1,
         createdAt: new Date(now - 6 * hour),
       },
       {
         userId: carla.id,
-        content: "Coloquei minha carta duplicada do Arrascaeta (Foil) disponível para troca no Álbum! Procuro meias ou goleiros raros.",
+        content: "Coloquei minha carta duplicada do Arrascaeta (Foil) disponÃ­vel para troca no Ãlbum! Procuro meias ou goleiros raros.",
         likesCount: 2,
         commentsCount: 0,
         createdAt: new Date(now - 11 * hour),
       },
       {
         userId: rafael.id,
-        content: "Fui no modo ousado com Estêvão e Rodrigo Garro juntos! Quem tiver coragem, aceita o X1 na aba de desafios.",
+        content: "Fui no modo ousado com EstÃªvÃ£o e Rodrigo Garro juntos! Quem tiver coragem, aceita o X1 na aba de desafios.",
         likesCount: 2,
         commentsCount: 0,
         createdAt: new Date(now - 18 * hour),
@@ -892,9 +892,9 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
   ]);
 
   await db.insert(socialComments).values([
-    { postId: insertedPosts[0].id, userId: carla.id, content: "Time muito equilibrado! Só ficaria de olho no Hugo Souza fora de casa no Beira-Rio." },
-    { postId: insertedPosts[0].id, userId: bianca.id, content: "Vojvoda como técnico equilibrado combina bem com seu trio de meio-campistas!" },
-    { postId: insertedPosts[1].id, userId: rafael.id, content: "Boa leitura! Dobrei Palmeiras na defesa também." },
+    { postId: insertedPosts[0].id, userId: carla.id, content: "Time muito equilibrado! SÃ³ ficaria de olho no Hugo Souza fora de casa no Beira-Rio." },
+    { postId: insertedPosts[0].id, userId: bianca.id, content: "Vojvoda como tÃ©cnico equilibrado combina bem com seu trio de meio-campistas!" },
+    { postId: insertedPosts[1].id, userId: rafael.id, content: "Boa leitura! Dobrei Palmeiras na defesa tambÃ©m." },
   ]);
 
   // 17. Custom Tournaments (Knockout + Groups)
@@ -913,7 +913,7 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
           captainMultiplier: 1.5,
           virtualPrizeCoins: 20,
           roundsCount: 3,
-          description: "Eliminatória direta em jogo único por rodada. Premiação 100% virtual (F$).",
+          description: "EliminatÃ³ria direta em jogo Ãºnico por rodada. PremiaÃ§Ã£o 100% virtual (F$).",
         },
       },
       {
@@ -928,7 +928,7 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
           captainMultiplier: 1.5,
           virtualPrizeCoins: 15,
           roundsCount: 4,
-          description: "Dois grupos de 4 clubes; os dois melhores de cada chave avançam à semifinal.",
+          description: "Dois grupos de 4 clubes; os dois melhores de cada chave avanÃ§am Ã  semifinal.",
         },
       },
     ])
@@ -980,14 +980,14 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
       userId: null,
       severity: "low",
       ruleCode: "DEMO_API_MODE",
-      description: "Nenhum provedor externo de futebol configurado (API_FOOTBALL_KEY ausente). Dados exibidos são demonstrativos.",
+      description: "Nenhum provedor externo de futebol configurado (API_FOOTBALL_KEY ausente). Dados exibidos sÃ£o demonstrativos.",
       status: "reviewed",
     },
     {
       userId: thiago.id,
       severity: "low",
       ruleCode: "MARKET_BURST_CHECK",
-      description: "Monitoramento preventivo: 4 alterações consecutivas de escalação em 2 minutos (dentro da tolerância).",
+      description: "Monitoramento preventivo: 4 alteraÃ§Ãµes consecutivas de escalaÃ§Ã£o em 2 minutos (dentro da tolerÃ¢ncia).",
       status: "open",
     },
   ]);
@@ -997,3 +997,4 @@ export async function seedDatabase(forceLog = true): Promise<{ seeded: boolean; 
   }
   return { seeded: true, message: "Dados demonstrativos inseridos com sucesso." };
 }
+

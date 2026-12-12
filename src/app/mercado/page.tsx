@@ -55,7 +55,7 @@ interface MarketRow {
   nextFixture: { isHome: boolean; oppShort: string; label: string } | null;
 }
 
-const POS_TABS = ["ALL", "GOL", "LAT", "ZAG", "MEI", "ATA", "TEC"] as const;
+const POS_TABS = ["ALL", "GOL", "ZAG", "MEI", "ATA", "TEC"] as const;
 
 export default function MarketPage() {
   const [players, setPlayers] = useState<MarketRow[]>([]);

@@ -378,9 +378,9 @@ export async function POST(req: Request) {
           });
         }
 
-        // Apply -2 goal conceded to opposing GOL/LAT/ZAG
+        // Apply -2 goal conceded to opposing GOL/ZAG
         const defenders = concedingPlayers.filter(
-          (p) => p.position === "GOL" || p.position === "LAT" || p.position === "ZAG"
+          (p) => p.position === "GOL" || p.position === "ZAG"
         );
         for (const def of defenders) {
           await bumpStat(def, { goalsConceded: 1 });
@@ -413,7 +413,7 @@ export async function POST(req: Request) {
         }
       } else if (roll < 0.76 && fieldActing.length > 0) {
         // Key tackles
-        const defs = fieldActing.filter((p) => p.position === "LAT" || p.position === "ZAG" || p.position === "MEI");
+        const defs = fieldActing.filter((p) => p.position === "ZAG" || p.position === "MEI");
         const actor = (defs.length > 0 ? defs : fieldActing)[
           Math.floor(Math.random() * (defs.length || fieldActing.length))
         ];

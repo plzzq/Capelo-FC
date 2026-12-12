@@ -82,7 +82,7 @@ export function evaluatePlayersForRound(
   return candidates.map((p) => {
     const fx = fixtureByClub.get(p.clubId);
     const isHome = fx?.isHome ?? true;
-    const isDefensive = p.position === "GOL" || p.position === "LAT" || p.position === "ZAG";
+    const isDefensive = p.position === "GOL" || p.position === "ZAG";
 
     // Difficulty rating 1 (easy) -> 5 (hard)
     let fdr = 3;
@@ -197,7 +197,7 @@ export function buildOptimalAiLineup(params: {
   // Prefer provavel players; fallback to others only if pool is too tight
   const byPos = (pos: PlayerPosition) => {
     const probable = params.evaluated.filter((p) => p.position === pos && p.status === "provavel");
-    return probable.length >= def.counts[pos]
+    return probable.length >= (def.counts[pos] ?? 0)
       ? probable
       : params.evaluated.filter((p) => p.position === pos);
   };
