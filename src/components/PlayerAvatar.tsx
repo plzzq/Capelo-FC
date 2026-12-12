@@ -12,6 +12,7 @@ export function PlayerAvatar({
   clubShort,
   clubColor = "#00e676",
   clubSecondary = "#ffffff",
+  clubLogoUrl,
   status,
   size = 44,
 }: {
@@ -21,6 +22,7 @@ export function PlayerAvatar({
   clubShort?: string;
   clubColor?: string;
   clubSecondary?: string;
+  clubLogoUrl?: string | null;
   status?: string;
   size?: number;
 }) {
@@ -44,6 +46,7 @@ export function PlayerAvatar({
             shortName={clubShort}
             primaryColor={clubColor}
             secondaryColor={clubSecondary}
+            logoUrl={clubLogoUrl}
             size={Math.max(17, Math.round(size * 0.42))}
           />
         </span>

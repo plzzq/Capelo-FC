@@ -14,8 +14,8 @@ interface PredMatch {
   status: string;
   homeScore: number;
   awayScore: number;
-  homeClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string };
-  awayClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string };
+  homeClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string; logoUrl?: string | null };
+  awayClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string; logoUrl?: string | null };
   myPrediction: {
     predictedHome: number;
     predictedAway: number;
@@ -153,7 +153,7 @@ export default function PredictionsPage() {
 
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex flex-col items-center gap-1.5 flex-1">
-                    <ClubBadge shortName={m.homeClub.shortName} primaryColor={m.homeClub.primaryColor} size={40} />
+                    <ClubBadge shortName={m.homeClub.shortName} primaryColor={m.homeClub.primaryColor} logoUrl={m.homeClub.logoUrl} size={40} />
                     <span className="text-xs font-bold text-white">{m.homeClub.name}</span>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -181,7 +181,7 @@ export default function PredictionsPage() {
                   <span className="font-mono text-sm font-black text-slate-500">×</span>
 
                   <div className="flex flex-col items-center gap-1.5 flex-1">
-                    <ClubBadge shortName={m.awayClub.shortName} primaryColor={m.awayClub.primaryColor} size={40} />
+                    <ClubBadge shortName={m.awayClub.shortName} primaryColor={m.awayClub.primaryColor} logoUrl={m.awayClub.logoUrl} size={40} />
                     <span className="text-xs font-bold text-white">{m.awayClub.name}</span>
                     <div className="flex items-center gap-1.5">
                       <button

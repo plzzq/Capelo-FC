@@ -52,6 +52,7 @@ interface MarketPlayer {
     shortName: string;
     primaryColor: string;
     secondaryColor: string;
+    logoUrl?: string | null;
   };
   nextFixture: { isHome: boolean; oppShort: string; label: string } | null;
 }
@@ -683,6 +684,7 @@ export default function LineupPage() {
                       clubShort={p.club.shortName}
                       clubColor={p.club.primaryColor}
                       clubSecondary={p.club.secondaryColor}
+                      clubLogoUrl={p.club.logoUrl}
                       status={p.status}
                       size={44}
                     />

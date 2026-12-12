@@ -61,7 +61,6 @@ const NAV_GROUPS = [
     items: [
       { href: "/cartas", label: "Álbum de Cartas", icon: Sparkles },
       { href: "/missoes", label: "Missões & XP", icon: Award },
-      { href: "/social", label: "Rede Social", icon: Users },
       { href: "/hall-da-fama", label: "Hall da Fama", icon: Crown },
       { href: "/perfil", label: "Clube & Perfil", icon: UserCog },
     ],

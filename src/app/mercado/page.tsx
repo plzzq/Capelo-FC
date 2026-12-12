@@ -50,6 +50,7 @@ interface MarketRow {
     shortName: string;
     primaryColor: string;
     secondaryColor: string;
+    logoUrl?: string | null;
   };
   nextFixture: { isHome: boolean; oppShort: string; label: string } | null;
 }
@@ -457,6 +458,7 @@ export default function MarketPage() {
                           clubShort={p.club.shortName}
                           clubColor={p.club.primaryColor}
                           clubSecondary={p.club.secondaryColor}
+                          clubLogoUrl={p.club.logoUrl}
                           status={p.status}
                           size={38}
                         />
@@ -574,6 +576,8 @@ export default function MarketPage() {
                       photoUrl={p.photoUrl}
                       clubShort={p.club.shortName}
                       clubColor={p.club.primaryColor}
+                      clubSecondary={p.club.secondaryColor}
+                      clubLogoUrl={p.club.logoUrl}
                       status={p.status}
                       size={48}
                     />

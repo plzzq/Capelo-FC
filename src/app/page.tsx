@@ -63,8 +63,8 @@ interface DashboardData {
     status: string;
     minute: number;
     lineupConfirmed: boolean;
-    homeClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string };
-    awayClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string };
+    homeClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string; logoUrl?: string | null };
+    awayClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string; logoUrl?: string | null };
   }>;
   topRisers: Array<{
     id: number;
@@ -76,7 +76,7 @@ interface DashboardData {
     avgPoints: number;
     lastPoints: number;
     photoUrl: string | null;
-    club: { shortName: string; primaryColor: string; secondaryColor: string };
+    club: { shortName: string; primaryColor: string; secondaryColor: string; logoUrl?: string | null };
   }>;
   ranking: Array<{
     rank: number;
@@ -403,6 +403,7 @@ export default function DashboardPage() {
                     shortName={m.homeClub.shortName}
                     primaryColor={m.homeClub.primaryColor}
                     secondaryColor={m.homeClub.secondaryColor}
+                    logoUrl={m.homeClub.logoUrl}
                     size={32}
                   />
                   <span className="truncate text-sm font-bold text-white">{m.homeClub.name}</span>
@@ -426,6 +427,7 @@ export default function DashboardPage() {
                     shortName={m.awayClub.shortName}
                     primaryColor={m.awayClub.primaryColor}
                     secondaryColor={m.awayClub.secondaryColor}
+                    logoUrl={m.awayClub.logoUrl}
                     size={32}
                   />
                 </div>
@@ -482,6 +484,7 @@ export default function DashboardPage() {
                     clubShort={p.club.shortName}
                     clubColor={p.club.primaryColor}
                     clubSecondary={p.club.secondaryColor}
+                    clubLogoUrl={p.club.logoUrl}
                     status={p.status}
                     size={42}
                   />

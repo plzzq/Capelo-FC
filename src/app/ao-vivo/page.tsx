@@ -35,8 +35,8 @@ interface LiveData {
     awayScore: number;
     status: string;
     minute: number;
-    homeClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string };
-    awayClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string };
+    homeClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string; logoUrl?: string | null };
+    awayClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string; logoUrl?: string | null };
   }>;
   events: Array<{
     id: number;
@@ -298,7 +298,7 @@ export default function LivePage() {
             </div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <ClubBadge shortName={m.homeClub.shortName} primaryColor={m.homeClub.primaryColor} size={28} />
+                <ClubBadge shortName={m.homeClub.shortName} primaryColor={m.homeClub.primaryColor} logoUrl={m.homeClub.logoUrl} size={28} />
                 <span className="text-xs font-bold text-white">{m.homeClub.shortName}</span>
               </div>
               <span className="font-mono text-lg font-black text-white tabular-nums">
@@ -306,7 +306,7 @@ export default function LivePage() {
               </span>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-white">{m.awayClub.shortName}</span>
-                <ClubBadge shortName={m.awayClub.shortName} primaryColor={m.awayClub.primaryColor} size={28} />
+                <ClubBadge shortName={m.awayClub.shortName} primaryColor={m.awayClub.primaryColor} logoUrl={m.awayClub.logoUrl} size={28} />
               </div>
             </div>
           </div>

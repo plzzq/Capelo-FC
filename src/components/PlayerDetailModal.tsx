@@ -48,6 +48,7 @@ interface PlayerDetailPayload {
       shortName: string;
       primaryColor: string;
       secondaryColor: string;
+      logoUrl?: string | null;
     };
   };
   history: Array<{
@@ -125,6 +126,7 @@ export function PlayerDetailModal({
                 clubShort={p.club.shortName}
                 clubColor={p.club.primaryColor}
                 clubSecondary={p.club.secondaryColor}
+                clubLogoUrl={p.club.logoUrl}
                 status={p.status}
                 size={68}
               />
