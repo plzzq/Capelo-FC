@@ -30,6 +30,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { CapeloLogo, UserCrestSvg } from "./BrandMark";
 import { useApp } from "./AppProvider";
 import { cn, formatCoins } from "@/lib/utils";
@@ -102,6 +103,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [apiModalOpen, setApiModalOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const countdown = useCountdown(activeRound?.marketClosesAt);
 
   const isAuthRoute = pathname === "/login";
@@ -308,13 +310,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Layout with Desktop Sidebar */}
       <div className="mx-auto flex w-full max-w-[1600px] flex-1">
-        <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-800/75 bg-[#0b1017]/80 px-3 py-5 lg:flex">
-          <nav className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col gap-5 overflow-y-auto pr-1">
+        <motion.aside
+          className="hidden shrink-0 flex-col border-r border-slate-800/75 bg-[#0b1017]/80 px-3 py-5 lg:flex overflow-hidden"
+          animate={{ width: sidebarOpen ? 220 : 64 }}
+          transition={{ duration: 0.2, ease: "easeInOut" }}
+          onMouseEnter={() => setSidebarOpen(true)}
+          onMouseLeave={() => setSidebarOpen(false)}
+        >
+          <nav className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col gap-5 overflow-y-auto overflow-x-hidden pr-1">
             {NAV_GROUPS.map((group) => (
               <div key={group.label}>
-                <p className="mb-1.5 px-3 text-[10px] font-bold tracking-widest text-slate-500 uppercase">
-                  {group.label}
-                </p>
+                <AnimatePresence>
+                  {sidebarOpen && (
+                    <motion.p
+                      className="mb-1.5 px-3 text-[10px] font-bold tracking-widest text-slate-500 uppercase whitespace-nowrap"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      {group.label}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
                 <div className="flex flex-col gap-0.5">
                   {group.items.map((item) => {
                     const active =
@@ -331,12 +349,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             : "text-slate-400 hover:bg-slate-800/55 hover:text-slate-100"
                         )}
                       >
-                        <span className="flex items-center gap-2.5 truncate">
+                        <span className="flex items-center gap-2.5">
                           <Icon className="h-4 w-4 shrink-0" />
-                          <span className="truncate">{item.label}</span>
+                          <AnimatePresence>
+                            {sidebarOpen && (
+                              <motion.span
+                                className="truncate whitespace-nowrap"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.15 }}
+                              >
+                                {item.label}
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
                         </span>
                         {item.liveDot && isLive && (
-                          <span className="h-2 w-2 rounded-full bg-red-500 animate-live-dot" />
+                          <span className="h-2 w-2 rounded-full bg-red-500 animate-live-dot shrink-0" />
                         )}
                       </Link>
                     );
@@ -347,9 +377,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {user?.role === "admin" && (
               <div>
-                <p className="mb-1.5 px-3 text-[10px] font-bold tracking-widest text-slate-500 uppercase">
-                  Gestão
-                </p>
+                <AnimatePresence>
+                  {sidebarOpen && (
+                    <motion.p
+                      className="mb-1.5 px-3 text-[10px] font-bold tracking-widest text-slate-500 uppercase whitespace-nowrap"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      Gestão
+                    </motion.p>
+                  )}
+                </AnimatePresence>
                 <Link
                   href="/admin"
                   className={cn(
@@ -360,14 +400,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   )}
                 >
                   <Settings className="h-4 w-4 shrink-0" />
-                  <span>Painel Admin</span>
+                  <AnimatePresence>
+                    {sidebarOpen && (
+                      <motion.span
+                        className="whitespace-nowrap"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.15 }}
+                      >
+                        Painel Admin
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </Link>
               </div>
             )}
-
-
           </nav>
-        </aside>
+        </motion.aside>
 
         {/* Page View Container */}
         <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:pb-10">
