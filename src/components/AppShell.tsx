@@ -50,7 +50,7 @@ const NAV_GROUPS = [
     label: "Competições",
     items: [
       { href: "/ligas", label: "Ligas & Rankings", icon: Trophy },
-      { href: "/x1", label: "Modo X1", icon: Swords },
+
       { href: "/torneios", label: "Torneios", icon: GitBranch },
       { href: "/palpites", label: "Modo Palpites", icon: Target },
     ],
