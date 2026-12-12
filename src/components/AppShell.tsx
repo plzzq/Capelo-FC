@@ -16,7 +16,6 @@ import {
   Target,
   Sparkles,
   Award,
-  Users,
   Crown,
   UserCog,
   Settings,
