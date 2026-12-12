@@ -311,13 +311,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Layout with Desktop Sidebar */}
       <div className="mx-auto flex w-full max-w-[1600px] flex-1">
         <motion.aside
-          className="hidden shrink-0 flex-col border-r border-slate-800/75 bg-[#0b1017]/80 px-3 py-5 lg:flex overflow-hidden"
+          className="hidden shrink-0 flex-col border-r border-slate-800/75 bg-[#0b1017]/80 px-3 py-5 lg:flex overflow-hidden sticky top-0 h-screen"
           animate={{ width: sidebarOpen ? 220 : 64 }}
           transition={{ duration: 0.2, ease: "easeInOut" }}
           onMouseEnter={() => setSidebarOpen(true)}
           onMouseLeave={() => setSidebarOpen(false)}
         >
-          <nav className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col gap-5 overflow-y-auto overflow-x-hidden pr-1">
+          <nav className="flex flex-col gap-5 overflow-y-auto overflow-x-hidden pr-1 h-full">
             {NAV_GROUPS.map((group) => (
               <div key={group.label}>
                 <AnimatePresence>
