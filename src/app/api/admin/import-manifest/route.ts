@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
 import { db } from "@/db";
 import { clubs, players } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
+import clubesData from "../../../../../public/manifest-clubes.json";
+import jogadoresData from "../../../../../public/manifest-jogadores.json";
 
 function mapPosition(pos: string): string {
   switch (pos) {
@@ -20,13 +20,8 @@ export async function POST() {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
-  const publicDir = path.join(process.cwd(), "public");
-
-  // Clubs
-  const rawClubs = JSON.parse(
-    fs.readFileSync(path.join(publicDir, "manifest-clubes.json"), "utf-8")
-  ) as Array<{ external_id: string; name: string; logo_url: string }>;
-
+  const rawClubs = clubesData as Array<{ external_id: string; name: string; logo_url: string }>;
+  const rawPlayers = jogadoresData as Array<{ external_id: string; name: string; photo_url: string; team: string; team_external_id: string; position: string }>;
   for (const c of rawClubs) {
     const existing = await db.select({ id: clubs.id }).from(clubs).where(eq(clubs.externalId, c.external_id)).limit(1);
     if (existing.length > 0) {
@@ -47,11 +42,6 @@ export async function POST() {
   // Build club map external_id -> id
   const allClubs = await db.select({ id: clubs.id, externalId: clubs.externalId }).from(clubs);
   const clubMap = new Map(allClubs.filter(c => c.externalId).map(c => [c.externalId!, c.id]));
-
-  // Players
-  const rawPlayers = JSON.parse(
-    fs.readFileSync(path.join(publicDir, "manifest-jogadores.json"), "utf-8")
-  ) as Array<{ external_id: string; name: string; photo_url: string; team: string; team_external_id: string; position: string }>;
 
   let playersCount = 0;
   for (const p of rawPlayers) {
