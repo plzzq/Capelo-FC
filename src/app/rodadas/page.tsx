@@ -24,8 +24,8 @@ interface RoundItem {
     status: string;
     minute: number;
     lineupConfirmed: boolean;
-    homeClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string };
-    awayClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string };
+    homeClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string; logoUrl?: string | null };
+    awayClub: { name: string; shortName: string; primaryColor: string; secondaryColor: string; logoUrl?: string | null };
   }>;
 }
 
@@ -35,6 +35,7 @@ interface ClubStanding {
   shortName: string;
   primaryColor: string;
   secondaryColor: string;
+  logoUrl?: string | null;
   wins: number;
   draws: number;
   losses: number;
@@ -176,6 +177,7 @@ export default function RoundsPage() {
                         shortName={m.homeClub.shortName}
                         primaryColor={m.homeClub.primaryColor}
                         secondaryColor={m.homeClub.secondaryColor}
+                        logoUrl={m.homeClub.logoUrl}
                         size={36}
                       />
                       <span className="font-display text-sm font-bold text-white sm:text-base">
@@ -201,6 +203,7 @@ export default function RoundsPage() {
                         shortName={m.awayClub.shortName}
                         primaryColor={m.awayClub.primaryColor}
                         secondaryColor={m.awayClub.secondaryColor}
+                        logoUrl={m.awayClub.logoUrl}
                         size={36}
                       />
                     </div>
@@ -292,7 +295,7 @@ export default function RoundsPage() {
                       <td className="py-2 font-mono text-slate-500">{idx + 1}</td>
                       <td className="py-2">
                         <div className="flex items-center gap-2">
-                          <ClubBadge shortName={c.shortName} primaryColor={c.primaryColor} size={22} />
+                          <ClubBadge shortName={c.shortName} primaryColor={c.primaryColor} logoUrl={c.logoUrl} size={22} />
                           <span className="font-semibold text-white">{c.name}</span>
                         </div>
                       </td>

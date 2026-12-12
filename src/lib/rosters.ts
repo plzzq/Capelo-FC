@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { getPositionAvatar } from "./utils";
+import { getClubLogo } from "./club-logos";
 
 export interface ClubSeedData {
   name: string;
@@ -16,6 +17,7 @@ export interface ClubSeedData {
   losses: number;
   goalsFor: number;
   goalsAgainst: number;
+  logoUrl?: string | null;
 }
 
 export interface PlayerSeedData {
@@ -35,26 +37,26 @@ export interface PlayerSeedData {
 }
 
 export const CLUBS_DATA: ClubSeedData[] = [
-  { name: "Athletico-PR", shortName: "CAP", city: "Curitiba", stadium: "Ligga Arena", primaryColor: "#c8102e", secondaryColor: "#111111", strengthAttack: 83, strengthDefense: 81, wins: 6, draws: 3, losses: 2, goalsFor: 18, goalsAgainst: 12 },
-  { name: "Atlético-MG", shortName: "CAM", city: "Belo Horizonte", stadium: "Arena MRV", primaryColor: "#1f242b", secondaryColor: "#e2e8f0", strengthAttack: 86, strengthDefense: 82, wins: 6, draws: 3, losses: 2, goalsFor: 19, goalsAgainst: 12 },
-  { name: "Botafogo", shortName: "BOT", city: "Rio de Janeiro", stadium: "Nilton Santos", primaryColor: "#262b33", secondaryColor: "#f8fafc", strengthAttack: 90, strengthDefense: 85, wins: 8, draws: 2, losses: 1, goalsFor: 23, goalsAgainst: 9 },
-  { name: "Flamengo", shortName: "FLA", city: "Rio de Janeiro", stadium: "Maracanã", primaryColor: "#d91e2a", secondaryColor: "#111111", strengthAttack: 92, strengthDefense: 86, wins: 8, draws: 2, losses: 1, goalsFor: 25, goalsAgainst: 10 },
-  { name: "Fluminense", shortName: "FLU", city: "Rio de Janeiro", stadium: "Maracanã", primaryColor: "#8a1538", secondaryColor: "#007a3d", strengthAttack: 88, strengthDefense: 84, wins: 7, draws: 3, losses: 2, goalsFor: 20, goalsAgainst: 11 },
-  { name: "Grêmio", shortName: "GRE", city: "Porto Alegre", stadium: "Arena do Grêmio", primaryColor: "#0d80bf", secondaryColor: "#111827", strengthAttack: 81, strengthDefense: 80, wins: 5, draws: 3, losses: 3, goalsFor: 16, goalsAgainst: 13 },
-  { name: "Internacional", shortName: "INT", city: "Porto Alegre", stadium: "Beira-Rio", primaryColor: "#cc0d1f", secondaryColor: "#ffffff", strengthAttack: 84, strengthDefense: 82, wins: 6, draws: 3, losses: 2, goalsFor: 17, goalsAgainst: 11 },
-  { name: "Mirassol", shortName: "MIR", city: "Mirassol", stadium: "José Maria de Campos Maia", primaryColor: "#facc15", secondaryColor: "#15803d", strengthAttack: 78, strengthDefense: 77, wins: 4, draws: 4, losses: 3, goalsFor: 14, goalsAgainst: 13 },
-  { name: "Palmeiras", shortName: "PAL", city: "São Paulo", stadium: "Allianz Parque", primaryColor: "#007a3d", secondaryColor: "#ffffff", strengthAttack: 91, strengthDefense: 89, wins: 8, draws: 2, losses: 1, goalsFor: 24, goalsAgainst: 8 },
-  { name: "Red Bull Bragantino", shortName: "RBB", city: "Bragança Paulista", stadium: "Nabi Abi Chedid", primaryColor: "#dc2626", secondaryColor: "#ffffff", strengthAttack: 82, strengthDefense: 79, wins: 5, draws: 4, losses: 2, goalsFor: 16, goalsAgainst: 12 },
-  { name: "Remo", shortName: "REM", city: "Belém", stadium: "Baenão", primaryColor: "#1e3a8a", secondaryColor: "#ffffff", strengthAttack: 76, strengthDefense: 75, wins: 3, draws: 4, losses: 4, goalsFor: 12, goalsAgainst: 14 },
-  { name: "Santos", shortName: "SAN", city: "Santos", stadium: "Vila Belmiro", primaryColor: "#18181b", secondaryColor: "#ffffff", strengthAttack: 91, strengthDefense: 82, wins: 7, draws: 2, losses: 2, goalsFor: 22, goalsAgainst: 13 },
-  { name: "São Paulo", shortName: "SAO", city: "São Paulo", stadium: "MorumBIS", primaryColor: "#c8102e", secondaryColor: "#111827", strengthAttack: 83, strengthDefense: 83, wins: 6, draws: 3, losses: 2, goalsFor: 16, goalsAgainst: 10 },
-  { name: "Vasco", shortName: "VAS", city: "Rio de Janeiro", stadium: "São Januário", primaryColor: "#18181b", secondaryColor: "#ffffff", strengthAttack: 82, strengthDefense: 80, wins: 5, draws: 3, losses: 3, goalsFor: 16, goalsAgainst: 13 },
-  { name: "Vitória", shortName: "VIT", city: "Salvador", stadium: "Barradão", primaryColor: "#dc2626", secondaryColor: "#18181b", strengthAttack: 79, strengthDefense: 77, wins: 4, draws: 3, losses: 4, goalsFor: 13, goalsAgainst: 14 },
-  { name: "Bahia", shortName: "BAH", city: "Salvador", stadium: "Casa de Apostas Arena Fonte Nova", primaryColor: "#0055a5", secondaryColor: "#e31b23", strengthAttack: 85, strengthDefense: 80, wins: 6, draws: 3, losses: 2, goalsFor: 19, goalsAgainst: 13 },
-  { name: "Chapecoense", shortName: "CHA", city: "Chapecó", stadium: "Arena Condá", primaryColor: "#059669", secondaryColor: "#ffffff", strengthAttack: 78, strengthDefense: 76, wins: 4, draws: 3, losses: 4, goalsFor: 14, goalsAgainst: 15 },
-  { name: "Corinthians", shortName: "COR", city: "São Paulo", stadium: "Neo Química Arena", primaryColor: "#27272a", secondaryColor: "#f4f4f5", strengthAttack: 89, strengthDefense: 81, wins: 7, draws: 2, losses: 2, goalsFor: 22, goalsAgainst: 14 },
-  { name: "Coritiba", shortName: "CFC", city: "Curitiba", stadium: "Couto Pereira", primaryColor: "#047857", secondaryColor: "#ffffff", strengthAttack: 81, strengthDefense: 80, wins: 5, draws: 3, losses: 3, goalsFor: 15, goalsAgainst: 13 },
-  { name: "Cruzeiro", shortName: "CRU", city: "Belo Horizonte", stadium: "Mineirão", primaryColor: "#0046ad", secondaryColor: "#ffffff", strengthAttack: 89, strengthDefense: 84, wins: 7, draws: 3, losses: 1, goalsFor: 21, goalsAgainst: 11 },
+  { name: "Athletico-PR", shortName: "CAP", city: "Curitiba", stadium: "Ligga Arena", primaryColor: "#c8102e", secondaryColor: "#111111", strengthAttack: 83, strengthDefense: 81, wins: 6, draws: 3, losses: 2, goalsFor: 18, goalsAgainst: 12, logoUrl: getClubLogo("Athletico-PR") },
+  { name: "Atlético-MG", shortName: "CAM", city: "Belo Horizonte", stadium: "Arena MRV", primaryColor: "#1f242b", secondaryColor: "#e2e8f0", strengthAttack: 86, strengthDefense: 82, wins: 6, draws: 3, losses: 2, goalsFor: 19, goalsAgainst: 12, logoUrl: getClubLogo("Atlético-MG") },
+  { name: "Botafogo", shortName: "BOT", city: "Rio de Janeiro", stadium: "Nilton Santos", primaryColor: "#262b33", secondaryColor: "#f8fafc", strengthAttack: 90, strengthDefense: 85, wins: 8, draws: 2, losses: 1, goalsFor: 23, goalsAgainst: 9, logoUrl: getClubLogo("Botafogo") },
+  { name: "Flamengo", shortName: "FLA", city: "Rio de Janeiro", stadium: "Maracanã", primaryColor: "#d91e2a", secondaryColor: "#111111", strengthAttack: 92, strengthDefense: 86, wins: 8, draws: 2, losses: 1, goalsFor: 25, goalsAgainst: 10, logoUrl: getClubLogo("Flamengo") },
+  { name: "Fluminense", shortName: "FLU", city: "Rio de Janeiro", stadium: "Maracanã", primaryColor: "#8a1538", secondaryColor: "#007a3d", strengthAttack: 88, strengthDefense: 84, wins: 7, draws: 3, losses: 2, goalsFor: 20, goalsAgainst: 11, logoUrl: getClubLogo("Fluminense") },
+  { name: "Grêmio", shortName: "GRE", city: "Porto Alegre", stadium: "Arena do Grêmio", primaryColor: "#0d80bf", secondaryColor: "#111827", strengthAttack: 81, strengthDefense: 80, wins: 5, draws: 3, losses: 3, goalsFor: 16, goalsAgainst: 13, logoUrl: getClubLogo("Grêmio") },
+  { name: "Internacional", shortName: "INT", city: "Porto Alegre", stadium: "Beira-Rio", primaryColor: "#cc0d1f", secondaryColor: "#ffffff", strengthAttack: 84, strengthDefense: 82, wins: 6, draws: 3, losses: 2, goalsFor: 17, goalsAgainst: 11, logoUrl: getClubLogo("Internacional") },
+  { name: "Mirassol", shortName: "MIR", city: "Mirassol", stadium: "José Maria de Campos Maia", primaryColor: "#facc15", secondaryColor: "#15803d", strengthAttack: 78, strengthDefense: 77, wins: 4, draws: 4, losses: 3, goalsFor: 14, goalsAgainst: 13, logoUrl: getClubLogo("Mirassol") },
+  { name: "Palmeiras", shortName: "PAL", city: "São Paulo", stadium: "Allianz Parque", primaryColor: "#007a3d", secondaryColor: "#ffffff", strengthAttack: 91, strengthDefense: 89, wins: 8, draws: 2, losses: 1, goalsFor: 24, goalsAgainst: 8, logoUrl: getClubLogo("Palmeiras") },
+  { name: "Red Bull Bragantino", shortName: "RBB", city: "Bragança Paulista", stadium: "Nabi Abi Chedid", primaryColor: "#dc2626", secondaryColor: "#ffffff", strengthAttack: 82, strengthDefense: 79, wins: 5, draws: 4, losses: 2, goalsFor: 16, goalsAgainst: 12, logoUrl: getClubLogo("Red Bull Bragantino") },
+  { name: "Remo", shortName: "REM", city: "Belém", stadium: "Baenão", primaryColor: "#1e3a8a", secondaryColor: "#ffffff", strengthAttack: 76, strengthDefense: 75, wins: 3, draws: 4, losses: 4, goalsFor: 12, goalsAgainst: 14, logoUrl: null },
+  { name: "Santos", shortName: "SAN", city: "Santos", stadium: "Vila Belmiro", primaryColor: "#18181b", secondaryColor: "#ffffff", strengthAttack: 91, strengthDefense: 82, wins: 7, draws: 2, losses: 2, goalsFor: 22, goalsAgainst: 13, logoUrl: getClubLogo("Santos") },
+  { name: "São Paulo", shortName: "SAO", city: "São Paulo", stadium: "MorumBIS", primaryColor: "#c8102e", secondaryColor: "#111827", strengthAttack: 83, strengthDefense: 83, wins: 6, draws: 3, losses: 2, goalsFor: 16, goalsAgainst: 10, logoUrl: getClubLogo("São Paulo") },
+  { name: "Vasco", shortName: "VAS", city: "Rio de Janeiro", stadium: "São Januário", primaryColor: "#18181b", secondaryColor: "#ffffff", strengthAttack: 82, strengthDefense: 80, wins: 5, draws: 3, losses: 3, goalsFor: 16, goalsAgainst: 13, logoUrl: getClubLogo("Vasco") },
+  { name: "Vitória", shortName: "VIT", city: "Salvador", stadium: "Barradão", primaryColor: "#dc2626", secondaryColor: "#18181b", strengthAttack: 79, strengthDefense: 77, wins: 4, draws: 3, losses: 4, goalsFor: 13, goalsAgainst: 14, logoUrl: getClubLogo("Vitória") },
+  { name: "Bahia", shortName: "BAH", city: "Salvador", stadium: "Casa de Apostas Arena Fonte Nova", primaryColor: "#0055a5", secondaryColor: "#e31b23", strengthAttack: 85, strengthDefense: 80, wins: 6, draws: 3, losses: 2, goalsFor: 19, goalsAgainst: 13, logoUrl: getClubLogo("Bahia") },
+  { name: "Chapecoense", shortName: "CHA", city: "Chapecó", stadium: "Arena Condá", primaryColor: "#059669", secondaryColor: "#ffffff", strengthAttack: 78, strengthDefense: 76, wins: 4, draws: 3, losses: 4, goalsFor: 14, goalsAgainst: 15, logoUrl: getClubLogo("Chapecoense") },
+  { name: "Corinthians", shortName: "COR", city: "São Paulo", stadium: "Neo Química Arena", primaryColor: "#27272a", secondaryColor: "#f4f4f5", strengthAttack: 89, strengthDefense: 81, wins: 7, draws: 2, losses: 2, goalsFor: 22, goalsAgainst: 14, logoUrl: getClubLogo("Corinthians") },
+  { name: "Coritiba", shortName: "CFC", city: "Curitiba", stadium: "Couto Pereira", primaryColor: "#047857", secondaryColor: "#ffffff", strengthAttack: 81, strengthDefense: 80, wins: 5, draws: 3, losses: 3, goalsFor: 15, goalsAgainst: 13, logoUrl: getClubLogo("Coritiba") },
+  { name: "Cruzeiro", shortName: "CRU", city: "Belo Horizonte", stadium: "Mineirão", primaryColor: "#0046ad", secondaryColor: "#ffffff", strengthAttack: 89, strengthDefense: 84, wins: 7, draws: 3, losses: 1, goalsFor: 21, goalsAgainst: 11, logoUrl: getClubLogo("Cruzeiro") },
 ];
 
 export const RAW_PLAYERS: PlayerSeedData[] = [

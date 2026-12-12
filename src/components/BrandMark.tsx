@@ -53,20 +53,24 @@ export function ClubBadge({
   shortName,
   primaryColor = "#00e676",
   secondaryColor = "#ffffff",
+  logoUrl,
   size = 28,
 }: {
   shortName: string;
   primaryColor?: string;
   secondaryColor?: string;
+  logoUrl?: string | null;
   size?: number;
 }) {
   const fontSize = Math.max(8, Math.round(size * 0.33));
   const code = shortName.slice(0, 3).toUpperCase();
   const [failed, setFailed] = React.useState(false);
 
-  // Official club crest served locally from /images/clubs/<SIGLA>.png,
-  // with a colored initials fallback for clubs without a local crest.
-  if (!failed) {
+  // Use Wikipedia CDN logo if provided, then try local /images/clubs/<SIGLA>.png,
+  // with a colored initials fallback for clubs without any image.
+  const imgSrc = !failed ? (logoUrl || `/images/clubs/${code}.png`) : null;
+
+  if (imgSrc) {
     return (
       <span
         style={{
@@ -80,7 +84,7 @@ export function ClubBadge({
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`/images/clubs/${code}.png`}
+          src={imgSrc}
           alt={`Escudo ${shortName}`}
           width={size}
           height={size}
