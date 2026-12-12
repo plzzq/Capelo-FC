@@ -147,9 +147,7 @@ function AuthFormInner() {
             <p className="font-display text-2xl font-extrabold tracking-tight text-white">
               CAPELO <span className="text-[#00e676]">FC</span>
             </p>
-            <p className="text-xs tracking-widest text-emerald-300/80 uppercase">
-              A evolução do fantasy brasileiro
-            </p>
+
           </div>
         </div>
 
