@@ -3,6 +3,7 @@
 import React, { useId } from "react";
 import type { CrestConfig, JerseyConfig } from "@/db/schema";
 import { DEFAULT_CREST, DEFAULT_JERSEY } from "@/db/schema";
+import { proxyImg } from "@/lib/img-proxy";
 
 export function CapeloLogo({ size = 34 }: { size?: number }) {
   const uid = useId();
@@ -68,7 +69,7 @@ export function ClubBadge({
 
   // Use Wikipedia CDN logo if provided, then try local /images/clubs/<SIGLA>.png,
   // with a colored initials fallback for clubs without any image.
-  const imgSrc = !failed ? (logoUrl || `/images/clubs/${code}.png`) : null;
+  const imgSrc = !failed ? (logoUrl ? proxyImg(logoUrl) : `/images/clubs/${code}.png`) : null;
 
   if (imgSrc) {
     return (

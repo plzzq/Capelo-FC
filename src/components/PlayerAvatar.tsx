@@ -3,6 +3,7 @@
 import React from "react";
 import { getPositionAvatar, STATUS_META, type PlayerStatus } from "@/lib/utils";
 import { ClubBadge } from "./BrandMark";
+import { proxyImg } from "@/lib/img-proxy";
 
 export function PlayerAvatar({
   nickname,
@@ -23,7 +24,7 @@ export function PlayerAvatar({
   status?: string;
   size?: number;
 }) {
-  const src = photoUrl || getPositionAvatar(position);
+  const src = proxyImg(photoUrl) || getPositionAvatar(position);
   const statusInfo = status ? STATUS_META[status as PlayerStatus] : null;
 
   return (
