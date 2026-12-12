@@ -367,17 +367,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             )}
 
-            <div className="mt-2 rounded-xl border border-slate-800/80 bg-slate-900/50 p-3 text-[11px] text-slate-400">
-              <div className="mb-1 flex items-center gap-1.5 font-semibold text-slate-200">
-                <Database className="h-3.5 w-3.5 text-amber-400" />
-                <span>Transparência</span>
-              </div>
-              <p className="leading-relaxed">
-                {provider?.connected
-                  ? "Feed externo conectado com validação."
-                  : "Integração com API de futebol disponível para configuração."}
-              </p>
-            </div>
+
           </nav>
         </aside>
 
